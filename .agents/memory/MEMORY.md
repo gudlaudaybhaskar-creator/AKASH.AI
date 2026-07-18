@@ -1,0 +1,1 @@
+- [LunaVision AI architecture](lunavision-arch.md) — full mobile app + API server setup; key decisions on image flow, context, and API design.

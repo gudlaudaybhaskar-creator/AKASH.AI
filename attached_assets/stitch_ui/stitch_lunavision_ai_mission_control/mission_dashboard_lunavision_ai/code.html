@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LunaVision AI | Mission Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-tertiary-container": "#613b00",
+                    "on-error-container": "#ffdad6",
+                    "on-secondary": "#00344d",
+                    "surface-container-lowest": "#0a0f12",
+                    "surface-container-high": "#252b2e",
+                    "surface-container-highest": "#303539",
+                    "secondary-fixed-dim": "#89ceff",
+                    "tertiary-fixed-dim": "#ffb960",
+                    "primary-container": "#38bdf8",
+                    "background": "#081B33",
+                    "surface-dim": "#0f1418",
+                    "inverse-surface": "#dee3e8",
+                    "on-error": "#690005",
+                    "on-tertiary": "#472a00",
+                    "on-secondary-container": "#00344e",
+                    "inverse-on-surface": "#2c3135",
+                    "surface-container": "#1b2024",
+                    "on-primary-fixed": "#001e2c",
+                    "error": "#ffb4ab",
+                    "surface-bright": "#343a3e",
+                    "primary-fixed": "#c4e7ff",
+                    "error-container": "#93000a",
+                    "on-background": "#dee3e8",
+                    "on-surface": "#dee3e8",
+                    "on-primary": "#00354a",
+                    "on-secondary-fixed": "#001e2f",
+                    "on-tertiary-fixed": "#2a1700",
+                    "on-surface-variant": "#bdc8d1",
+                    "tertiary": "#ffc176",
+                    "surface-variant": "#303539",
+                    "on-primary-container": "#004965",
+                    "on-primary-fixed-variant": "#004c69",
+                    "secondary-fixed": "#c9e6ff",
+                    "secondary-container": "#00a2e6",
+                    "outline-variant": "#3e484f",
+                    "primary": "#38BDF8",
+                    "tertiary-container": "#f1a02b",
+                    "on-secondary-fixed-variant": "#004c6e",
+                    "inverse-primary": "#00668a",
+                    "primary-fixed-dim": "#7bd0ff",
+                    "secondary": "#89ceff",
+                    "surface": "#0f1418",
+                    "tertiary-fixed": "#ffddb8",
+                    "surface-container-low": "#171c20",
+                    "on-tertiary-fixed-variant": "#653e00",
+                    "surface-tint": "#7bd0ff",
+                    "outline": "#87929a"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "sm": "12px",
+                    "lg": "24px",
+                    "sidebar_width_expanded": "260px",
+                    "xs": "8px",
+                    "sidebar_width_collapsed": "72px",
+                    "margin": "32px",
+                    "gutter": "24px",
+                    "base": "4px",
+                    "xl": "32px",
+                    "md": "16px"
+            },
+            "fontFamily": {
+                    "display-lg": ["Montserrat"],
+                    "headline-md": ["Montserrat"],
+                    "mono-data": ["JetBrains Mono"],
+                    "headline-lg": ["Montserrat"],
+                    "body-lg": ["Inter"],
+                    "body-md": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "label-bold": ["Inter"]
+            },
+            "fontSize": {
+                    "display-lg": ["48px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-md": ["24px", {"lineHeight": "1.4", "fontWeight": "600"}],
+                    "mono-data": ["14px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.3", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "body-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "label-bold": ["12px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #081B33;
+            color: #dee3e8;
+            overflow-x: hidden;
+        }
+        .glass-panel {
+            background: rgba(15, 20, 24, 0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .active-nav-indicator {
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .animate-pulse-soft {
+            animation: pulse-soft 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md">
+<!-- Sidebar Navigation -->
+<aside class="fixed left-0 top-0 h-screen w-sidebar_width_expanded glass-panel z-50 flex flex-col py-lg border-r border-white/10 shadow-xl shadow-black/20">
+<div class="px-lg mb-xl">
+<h1 class="font-display-lg text-headline-md font-bold text-primary flex items-center gap-2">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">rocket_launch</span>
+                LunaVision AI
+            </h1>
+<p class="font-body-sm text-on-surface-variant opacity-70 mt-1">Deep Space Ops</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center px-lg py-md border-l-4 border-primary bg-primary/10 text-primary font-bold transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-md">dashboard</span>
+                Mission Dashboard
+            </a>
+<a class="flex items-center px-lg py-md text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-md">image_search</span>
+                Image Analysis
+            </a>
+<a class="flex items-center px-lg py-md text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-md">landscape</span>
+                Terrain Analysis
+            </a>
+<a class="flex items-center px-lg py-md text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-md">landslide</span>
+                Landing Recommendation
+            </a>
+<a class="flex items-center px-lg py-md text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-md">precision_manufacturing</span>
+                Rover Navigation
+            </a>
+<a class="flex items-center px-lg py-md text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-md">description</span>
+                Mission Reports
+            </a>
+<a class="flex items-center px-lg py-md text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-md">psychology</span>
+                AI Assistant
+            </a>
+</nav>
+<div class="px-lg mt-auto pt-lg border-t border-white/5">
+<a class="flex items-center text-on-surface-variant hover:text-on-surface py-md transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-md">settings</span>
+                Settings
+            </a>
+</div>
+</aside>
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 right-0 left-sidebar_width_expanded h-16 glass-panel z-40 border-b border-white/10 flex justify-between items-center px-margin">
+<div class="flex items-center gap-4">
+<span class="font-display-lg text-headline-md font-bold text-on-surface">Mission: LUNA-01</span>
+<div class="px-3 py-1 bg-primary/20 text-primary text-label-bold rounded-full border border-primary/30 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                LIVE TELEMETRY
+            </div>
+</div>
+<div class="flex items-center gap-lg">
+<div class="flex gap-md text-on-surface-variant">
+<span class="material-symbols-outlined cursor-pointer hover:text-primary transition-colors">language</span>
+<span class="material-symbols-outlined cursor-pointer hover:text-primary transition-colors">wifi</span>
+<div class="relative">
+<span class="material-symbols-outlined cursor-pointer hover:text-primary transition-colors">notifications</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-error rounded-full"></span>
+</div>
+</div>
+<div class="flex items-center gap-md pl-lg border-l border-white/10">
+<div class="text-right">
+<p class="text-body-sm font-bold">Cmdr. Thorne</p>
+<p class="text-xs text-on-surface-variant">Mission Control</p>
+</div>
+<div class="w-10 h-10 rounded-full border-2 border-primary/50 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A portrait of a futuristic aerospace commander wearing a sleek, dark naval-style flight uniform with subtle blue glowing accents. The lighting is dramatic and cinematic, reflecting a high-tech command center atmosphere with cool cyan and deep navy tones. Professional studio photography style with sharp focus on features and a blurred mission control background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmgwnUbgsi7iDA0g_MqaVgiVDtq32_bTyPb0NCd2X88_6JQARPTmVg7quC7jcqdHguuD900lRjBU9yICiZncNiDPAYiiaZ1-GcZrAADUNLDM7qL_ZIz-rx2MvtFvxMgB4Wzo_8LGuytZzASr_mXrB0oTFVEJ5GeI_Z4b55TaQ8XT8lbBb_qUgS7igUbSY4bBY641OrGNxl9FPAG-U9WXtxk83xcRMLteJwJDEgE5pJuJUHRO9DGlTJrw"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="ml-sidebar_width_expanded pt-24 px-margin pb-margin">
+<!-- Top Row: Hero & AI Telemetry -->
+<div class="grid grid-cols-12 gap-gutter mb-gutter">
+<!-- Hero Card (8 columns) -->
+<section class="col-span-8 glass-panel rounded-xl p-xl relative overflow-hidden">
+
+<div class="relative z-10">
+<div class="flex justify-between items-start mb-xl">
+<div>
+<h2 class="font-headline-lg text-primary mb-1">Orbital Descent Phase</h2>
+<p class="text-body-lg text-on-surface-variant max-w-xl">Autonomous navigation system engaged. LunaVision AI is currently mapping landing zone 'Echo-7' for surface deployment.</p>
+</div>
+<div class="text-right">
+<span class="text-label-bold uppercase tracking-widest text-on-surface-variant">Time to Touchdown</span>
+<p class="font-mono-data text-headline-md text-on-surface mt-1">00:14:22:08</p>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-xl mb-xl">
+<div class="glass-panel bg-white/5 rounded-lg p-lg border-white/5">
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-bold text-on-surface-variant uppercase">Safety Score</span>
+<span class="material-symbols-outlined text-primary">security</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="text-display-lg text-on-surface">98.4<span class="text-headline-md">%</span></span>
+<span class="text-primary text-body-sm flex items-center"><span class="material-symbols-outlined text-sm">arrow_upward</span> +0.2%</span>
+</div>
+<div class="w-full h-1 bg-white/10 mt-4 rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 98.4%"></div>
+</div>
+</div>
+<div class="glass-panel bg-white/5 rounded-lg p-lg border-white/5">
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-bold text-on-surface-variant uppercase">Landing Confidence</span>
+<span class="material-symbols-outlined text-tertiary">target</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="text-display-lg text-on-surface">92<span class="text-headline-md">%</span></span>
+<span class="text-tertiary text-body-sm flex items-center"><span class="material-symbols-outlined text-sm">priority_high</span> Stable</span>
+</div>
+<div class="w-full h-1 bg-white/10 mt-4 rounded-full overflow-hidden">
+<div class="h-full bg-tertiary" style="width: 92%"></div>
+</div>
+</div>
+</div>
+<div>
+<div class="flex justify-between mb-4">
+<h3 class="text-label-bold uppercase text-on-surface-variant">Mission Progress Timeline</h3>
+<span class="text-body-sm font-bold text-primary">75% Complete</span>
+</div>
+<div class="flex items-center gap-1">
+<div class="flex-1 h-2 bg-primary rounded-full"></div>
+<div class="flex-1 h-2 bg-primary rounded-full"></div>
+<div class="flex-1 h-2 bg-primary rounded-full active-nav-indicator"></div>
+<div class="flex-1 h-2 bg-white/10 rounded-full"></div>
+</div>
+<div class="grid grid-cols-4 mt-3 text-center">
+<span class="text-xs font-bold text-on-surface">Launch</span>
+<span class="text-xs font-bold text-on-surface">Trans-Lunar</span>
+<span class="text-xs font-bold text-primary">Orbital</span>
+<span class="text-xs font-bold text-on-surface-variant opacity-50">Landing</span>
+</div>
+</div>
+</div>
+</section>
+<!-- AI Telemetry Column (4 columns) -->
+<section class="col-span-4 glass-panel rounded-xl p-lg flex flex-col">
+<div class="flex justify-between items-center mb-lg">
+<h3 class="font-headline-md text-on-surface">Signal Strength</h3>
+<span class="material-symbols-outlined text-primary text-xl">sensors</span>
+</div>
+<div class="flex-1 min-h-[300px] relative flex flex-col justify-end">
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+
+</div>
+<!-- Faux Monospace Telemetry Grid -->
+<div class="relative z-10 grid grid-cols-1 gap-2">
+<div class="flex justify-between items-center border-b border-white/5 pb-2">
+<span class="text-xs font-mono-data uppercase text-on-surface-variant">Bandwidth</span>
+<span class="text-xs font-mono-data text-primary">840 MBPS</span>
+</div>
+<div class="flex justify-between items-center border-b border-white/5 pb-2">
+<span class="text-xs font-mono-data uppercase text-on-surface-variant">Latency</span>
+<span class="text-xs font-mono-data text-primary">2400 MS</span>
+</div>
+<div class="flex justify-between items-center border-b border-white/5 pb-2">
+<span class="text-xs font-mono-data uppercase text-on-surface-variant">Packet Loss</span>
+<span class="text-xs font-mono-data text-secondary">0.002%</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-xs font-mono-data uppercase text-on-surface-variant">Encryption</span>
+<span class="text-xs font-mono-data text-primary">AES-256 BIT</span>
+</div>
+</div>
+</div>
+<button class="mt-lg w-full bg-primary py-3 rounded text-on-primary font-bold text-label-bold uppercase tracking-widest hover:brightness-110 transition-all active:scale-95">
+                    Signal Re-calibration
+                </button>
+</section>
+</div>
+<!-- Bottom Row: Reports, Timeline, Alerts -->
+<div class="grid grid-cols-12 gap-gutter">
+<!-- Recent Reports (4 columns) -->
+<div class="col-span-4 glass-panel rounded-xl p-lg">
+<div class="flex justify-between items-center mb-lg">
+<h3 class="font-headline-md text-on-surface">Recent Reports</h3>
+<a class="text-primary text-xs font-bold hover:underline" href="#">VIEW ALL</a>
+</div>
+<div class="space-y-4">
+<div class="flex items-center gap-md p-md bg-white/5 rounded-lg border border-white/5 hover:bg-white/10 transition-colors cursor-pointer">
+<div class="w-10 h-10 rounded bg-primary/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">analytics</span>
+</div>
+<div class="flex-1">
+<p class="text-sm font-bold">Terrain Scan #402</p>
+<p class="text-xs text-on-surface-variant">Luna-South Pole</p>
+</div>
+<span class="px-2 py-1 bg-secondary/20 text-secondary text-[10px] font-bold rounded border border-secondary/30">COMPLETED</span>
+</div>
+<div class="flex items-center gap-md p-md bg-white/5 rounded-lg border border-white/5 hover:bg-white/10 transition-colors cursor-pointer">
+<div class="w-10 h-10 rounded bg-primary/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">description</span>
+</div>
+<div class="flex-1">
+<p class="text-sm font-bold">Fuel Efficiency Log</p>
+<p class="text-xs text-on-surface-variant">Automated Report</p>
+</div>
+<span class="px-2 py-1 bg-secondary/20 text-secondary text-[10px] font-bold rounded border border-secondary/30">COMPLETED</span>
+</div>
+<div class="flex items-center gap-md p-md bg-white/5 rounded-lg border border-white/5 hover:bg-white/10 transition-colors cursor-pointer">
+<div class="w-10 h-10 rounded bg-tertiary/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-tertiary">query_stats</span>
+</div>
+<div class="flex-1">
+<p class="text-sm font-bold">Atmosphere Data</p>
+<p class="text-xs text-on-surface-variant">Trace Analysis</p>
+</div>
+<span class="px-2 py-1 bg-tertiary/20 text-tertiary text-[10px] font-bold rounded border border-tertiary/30">PENDING</span>
+</div>
+</div>
+</div>
+<!-- Mission Timeline (4 columns) -->
+<div class="col-span-4 glass-panel rounded-xl p-lg">
+<h3 class="font-headline-md text-on-surface mb-lg">Mission Timeline</h3>
+<div class="relative pl-6 space-y-6">
+<div class="absolute left-2 top-2 bottom-2 w-px bg-white/10"></div>
+<div class="relative">
+<div class="absolute -left-[21px] top-1 w-3 h-3 rounded-full bg-primary border-2 border-background"></div>
+<div class="mb-1 flex justify-between">
+<span class="text-xs font-bold text-on-surface">Orbit Insertion</span>
+<span class="text-[10px] text-on-surface-variant">14:20 UTC</span>
+</div>
+<p class="text-xs text-on-surface-variant">Engine burn successful. LunaVision AI has locked orbital parameters.</p>
+</div>
+<div class="relative">
+<div class="absolute -left-[21px] top-1 w-3 h-3 rounded-full bg-primary border-2 border-background"></div>
+<div class="mb-1 flex justify-between">
+<span class="text-xs font-bold text-on-surface">Solar Array Check</span>
+<span class="text-[10px] text-on-surface-variant">12:15 UTC</span>
+</div>
+<p class="text-xs text-on-surface-variant">Panels deployed 100%. Power generation nominal.</p>
+</div>
+<div class="relative">
+<div class="absolute -left-[21px] top-1 w-3 h-3 rounded-full bg-on-surface-variant/30 border-2 border-background"></div>
+<div class="mb-1 flex justify-between">
+<span class="text-xs font-bold text-on-surface-variant">Descent Protocol</span>
+<span class="text-[10px] text-on-surface-variant italic">Scheduled</span>
+</div>
+<p class="text-xs text-on-surface-variant opacity-50">Estimated start in T-minus 14 minutes.</p>
+</div>
+</div>
+</div>
+<!-- Recent Alerts (4 columns) -->
+<div class="col-span-4 glass-panel rounded-xl p-lg">
+<div class="flex justify-between items-center mb-lg">
+<h3 class="font-headline-md text-on-surface">Telemetry Alerts</h3>
+<span class="material-symbols-outlined text-error animate-pulse-soft">warning</span>
+</div>
+<div class="space-y-3">
+<div class="p-md bg-error/10 border-l-4 border-error rounded-r-lg">
+<div class="flex items-center gap-2 mb-1">
+<span class="material-symbols-outlined text-error text-sm">emergency_home</span>
+<span class="text-xs font-bold text-error">CRITICAL ALERT</span>
+</div>
+<p class="text-sm font-bold text-on-surface">Micro-meteoroid Shield Strain</p>
+<p class="text-xs text-on-surface-variant mt-1">Section D-4 experiencing 8% structural resonance.</p>
+</div>
+<div class="p-md bg-tertiary/10 border-l-4 border-tertiary rounded-r-lg">
+<div class="flex items-center gap-2 mb-1">
+<span class="material-symbols-outlined text-tertiary text-sm">thermostat</span>
+<span class="text-xs font-bold text-tertiary">WARNING</span>
+</div>
+<p class="text-sm font-bold text-on-surface">Thermal Variance detected</p>
+<p class="text-xs text-on-surface-variant mt-1">Instrument pod B cooling system at 92% capacity.</p>
+</div>
+<div class="p-md bg-secondary/10 border-l-4 border-secondary rounded-r-lg opacity-70">
+<div class="flex items-center gap-2 mb-1">
+<span class="material-symbols-outlined text-secondary text-sm">info</span>
+<span class="text-xs font-bold text-secondary">INFO</span>
+</div>
+<p class="text-sm font-bold text-on-surface">Data Burst Sync Complete</p>
+<p class="text-xs text-on-surface-variant mt-1">Transmission received by Deep Space Network.</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- FAB Interaction (Only if relevant, hidden per instructions on detail pages but useful here) -->
+<button class="fixed bottom-xl right-margin w-14 h-14 bg-primary rounded-full shadow-lg shadow-primary/40 flex items-center justify-center text-on-primary active:scale-90 hover:scale-110 transition-all z-50">
+<span class="material-symbols-outlined text-3xl">chat</span>
+</button>
+<script>
+        // Simple Micro-interaction for hover states
+        document.querySelectorAll('.glass-panel').forEach(panel => {
+            panel.addEventListener('mouseenter', () => {
+                panel.style.borderColor = 'rgba(56, 189, 248, 0.2)';
+            });
+            panel.addEventListener('mouseleave', () => {
+                panel.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+            });
+        });
+    </script>
+</body></html>

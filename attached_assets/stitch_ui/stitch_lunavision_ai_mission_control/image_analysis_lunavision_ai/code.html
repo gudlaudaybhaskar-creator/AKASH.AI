@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Image Analysis | LunaVision AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(15, 20, 24, 0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: scan 4s linear infinite;
+            z-index: 10;
+        }
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+        .docked { position: fixed; }
+        .scale-98:active { transform: scale(0.98); }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-container": "#613b00",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary": "#00344d",
+                        "surface-container-lowest": "#0a0f12",
+                        "surface-container-high": "#252b2e",
+                        "surface-container-highest": "#303539",
+                        "secondary-fixed-dim": "#89ceff",
+                        "tertiary-fixed-dim": "#ffb960",
+                        "primary-container": "#38bdf8",
+                        "background": "#0f1418",
+                        "surface-dim": "#0f1418",
+                        "inverse-surface": "#dee3e8",
+                        "on-error": "#690005",
+                        "on-tertiary": "#472a00",
+                        "on-secondary-container": "#00344e",
+                        "inverse-on-surface": "#2c3135",
+                        "surface-container": "#1b2024",
+                        "on-primary-fixed": "#001e2c",
+                        "error": "#ffb4ab",
+                        "surface-bright": "#343a3e",
+                        "primary-fixed": "#c4e7ff",
+                        "error-container": "#93000a",
+                        "on-background": "#dee3e8",
+                        "on-surface": "#dee3e8",
+                        "on-primary": "#00354a",
+                        "on-secondary-fixed": "#001e2f",
+                        "on-tertiary-fixed": "#2a1700",
+                        "on-surface-variant": "#bdc8d1",
+                        "tertiary": "#ffc176",
+                        "surface-variant": "#303539",
+                        "on-primary-container": "#004965",
+                        "on-primary-fixed-variant": "#004c69",
+                        "secondary-fixed": "#c9e6ff",
+                        "secondary-container": "#00a2e6",
+                        "outline-variant": "#3e484f",
+                        "primary": "#8ed5ff",
+                        "tertiary-container": "#f1a02b",
+                        "on-secondary-fixed-variant": "#004c6e",
+                        "inverse-primary": "#00668a",
+                        "primary-fixed-dim": "#7bd0ff",
+                        "secondary": "#89ceff",
+                        "surface": "#0f1418",
+                        "tertiary-fixed": "#ffddb8",
+                        "surface-container-low": "#171c20",
+                        "on-tertiary-fixed-variant": "#653e00",
+                        "surface-tint": "#7bd0ff",
+                        "outline": "#87929a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "sm": "12px",
+                        "lg": "24px",
+                        "sidebar_width_expanded": "260px",
+                        "xs": "8px",
+                        "sidebar_width_collapsed": "72px",
+                        "margin": "32px",
+                        "gutter": "24px",
+                        "base": "4px",
+                        "xl": "32px",
+                        "md": "16px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Montserrat"],
+                        "headline-md": ["Montserrat"],
+                        "mono-data": ["JetBrains Mono"],
+                        "headline-lg": ["Montserrat"],
+                        "body-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "label-bold": ["Inter"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "headline-md": ["24px", {"lineHeight": "1.4", "fontWeight": "600"}],
+                        "mono-data": ["14px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                        "headline-lg": ["32px", {"lineHeight": "1.3", "fontWeight": "700"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "body-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "label-bold": ["12px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-primary/30">
+<!-- Sidebar Navigation -->
+<aside class="docked left-0 w-sidebar_width_expanded h-screen bg-surface/80 dark:bg-surface/80 backdrop-blur-xl border-r border-white/10 shadow-xl shadow-black/20 flex flex-col py-lg z-50">
+<div class="px-lg mb-xl">
+<h1 class="font-display-lg text-headline-md font-bold text-primary">LunaVision AI</h1>
+<p class="text-body-sm text-on-surface-variant font-label-bold tracking-widest uppercase opacity-70">Deep Space Ops</p>
+</div>
+<nav class="flex-1 space-y-base overflow-y-auto px-xs">
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-white/5 transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">dashboard</span>
+<span class="font-body-md">Mission Dashboard</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm border-l-4 border-primary bg-primary/10 text-primary font-bold transition-all duration-200" href="#">
+<span class="material-symbols-outlined">image_search</span>
+<span class="font-body-md">Image Analysis</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-white/5 transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">landscape</span>
+<span class="font-body-md">Terrain Analysis</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-white/5 transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">landslide</span>
+<span class="font-body-md">Landing Recommendation</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-white/5 transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">precision_manufacturing</span>
+<span class="font-body-md">Rover Navigation</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-white/5 transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">description</span>
+<span class="font-body-md">Mission Reports</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-white/5 transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">psychology</span>
+<span class="font-body-md">AI Assistant</span>
+</a>
+</nav>
+<div class="mt-auto px-xs border-t border-white/5 pt-lg">
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-white/5 transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">settings</span>
+<span class="font-body-md">Settings</span>
+</a>
+<div class="mt-md flex items-center gap-md px-md py-sm">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest overflow-hidden border border-white/10">
+<img class="w-full h-full object-cover" data-alt="Close up portrait of a professional aerospace mission commander wearing a technical flight suit with mission patches, looking focused in a dimly lit high-tech control room with blue lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB9GDJNg6xtc09gDr84rvmIjUVFvsRpD-6iQQ59hL8i5E8zqgnBRF2-5dRTZyTuozjYk3cDumWZE_SxWl19tLvc4LRpVFrM5GI6Gy_pIgIaazeZ1BNazKp--wihDL9KfMtMm2Lptu4uV1hMmD79SPovktX4ZPbC1lu5FXGxdK8trLHbYU4rZYJapgNZQVLeRnzOdyDyh8yivSbKCONT8hTmjG5yGd0AHkDQUYt_1JXN5ylfJU-HmgDbMg"/>
+</div>
+<div class="flex flex-col">
+<span class="text-body-sm font-label-bold text-on-surface">Cdr. Sterling</span>
+<span class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Mission Lead</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Top Navbar -->
+<header class="docked top-0 left-0 w-full h-16 bg-surface/60 dark:bg-surface/60 backdrop-blur-md border-b border-white/10 flex justify-between items-center px-margin pl-[292px] z-40">
+<div class="flex items-center gap-md">
+<span class="text-primary font-bold uppercase tracking-widest text-[10px] bg-primary/10 px-sm py-1 rounded">System Online</span>
+<h2 class="font-display-lg text-headline-md font-bold text-on-surface">Mission: LUNA-01</h2>
+</div>
+<div class="flex items-center gap-lg">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer transition-colors">language</span>
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer transition-colors">wifi</span>
+<div class="relative">
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer transition-colors">notifications</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-error rounded-full"></span>
+</div>
+</div>
+<div class="h-8 w-[1px] bg-white/10"></div>
+<div class="flex flex-col items-end">
+<span class="font-mono-data text-[12px] text-primary">T+ 042:15:22:09</span>
+<span class="text-[10px] text-on-surface-variant font-label-bold">MISSION ELAPSED TIME</span>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="ml-sidebar_width_expanded pt-16 h-screen flex flex-col overflow-hidden">
+<!-- Dashboard Content Grid -->
+<div class="flex-1 p-lg flex gap-lg overflow-hidden">
+<!-- Main Analysis View -->
+<section class="flex-1 relative glass-panel rounded-xl overflow-hidden flex flex-col group">
+<!-- Viewer Canvas -->
+<div class="flex-1 relative cursor-crosshair overflow-hidden">
+<div class="scan-line"></div>
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 hover:scale-110" style="background-image: url('https://lh3.googleusercontent.com/aida/AP1WRLsQYYc1ZffnEaI0aZDUroUJjrD83XJcF-ZMqaQ7OyyORcDsxq-litvcY_eT3CWviFpXMZAZ-sbBp5quVv_QPQuJ2Ahs2vxAGypwo7BY5zp2Dp80KpQG77GF93FrxwgOUcM__ds-EqXTC3FU2arEhoiSp0P49UNMVulxZQEKt6z68ffX41PV8hrdmF03RNbNhH68yf1QGeg0P0RdaYfiaVvX53kqTsmKPfn24pIGfzdc5nE0wDsqr3I5e4U')">
+<!-- AI Overlay Visuals (Simulated) -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none opacity-40">
+<circle cx="45%" cy="55%" fill="none" r="40" stroke="#38bdf8" stroke-dasharray="4 2" stroke-width="1.5"></circle>
+<text fill="#38bdf8" font-family="JetBrains Mono" font-size="10" x="45%" y="50%">CRATER_ID: 8824</text>
+<rect fill="rgba(241, 160, 43, 0.1)" height="60" stroke="#ffc176" stroke-width="1" width="60" x="60%" y="30%"></rect>
+<text fill="#ffc176" font-family="JetBrains Mono" font-size="10" x="60%" y="28%">HAZARD: REGOLITH_SHIFT</text>
+</svg>
+</div>
+<!-- Overlay Controls (Bottom Center) -->
+<div class="absolute bottom-md left-1/2 -translate-x-1/2 flex items-center gap-xs glass-panel p-xs rounded-full shadow-2xl z-20">
+<button class="p-sm hover:bg-primary/20 text-on-surface rounded-full transition-colors active:scale-95 flex items-center justify-center">
+<span class="material-symbols-outlined">zoom_in</span>
+</button>
+<button class="p-sm hover:bg-primary/20 text-on-surface rounded-full transition-colors active:scale-95 flex items-center justify-center">
+<span class="material-symbols-outlined">zoom_out</span>
+</button>
+<button class="p-sm hover:bg-primary/20 text-on-surface rounded-full transition-colors active:scale-95 flex items-center justify-center">
+<span class="material-symbols-outlined">pan_tool</span>
+</button>
+<div class="w-[1px] h-6 bg-white/10 mx-xs"></div>
+<button class="px-md py-sm bg-primary/10 hover:bg-primary/20 text-primary font-label-bold text-[11px] rounded-full transition-all flex items-center gap-xs">
+<span class="material-symbols-outlined text-[16px]">compare</span> COMPARE
+                        </button>
+<div class="w-[1px] h-6 bg-white/10 mx-xs"></div>
+<button class="p-sm hover:bg-primary/20 text-on-surface rounded-full transition-colors active:scale-95 flex items-center justify-center">
+<span class="material-symbols-outlined">restart_alt</span>
+</button>
+<button class="p-sm hover:bg-primary/20 text-on-surface rounded-full transition-colors active:scale-95 flex items-center justify-center">
+<span class="material-symbols-outlined">fullscreen</span>
+</button>
+<button class="p-sm bg-primary text-on-primary rounded-full hover:shadow-[0_0_15px_rgba(56,189,248,0.5)] transition-all active:scale-90 flex items-center justify-center">
+<span class="material-symbols-outlined">download</span>
+</button>
+</div>
+<!-- Coordinates / Telemetry HUD -->
+<div class="absolute top-md left-md flex flex-col gap-xs pointer-events-none">
+<div class="bg-black/40 backdrop-blur px-sm py-1 border-l-2 border-primary">
+<span class="font-mono-data text-[12px] text-primary">LAT: 0.6740° N</span>
+</div>
+<div class="bg-black/40 backdrop-blur px-sm py-1 border-l-2 border-primary">
+<span class="font-mono-data text-[12px] text-primary">LON: 23.4720° E</span>
+</div>
+</div>
+<!-- Frame Target Corners -->
+<div class="absolute top-lg left-lg w-8 h-8 border-t-2 border-l-2 border-primary/40 rounded-tl"></div>
+<div class="absolute top-lg right-lg w-8 h-8 border-t-2 border-r-2 border-primary/40 rounded-tr"></div>
+<div class="absolute bottom-lg left-lg w-8 h-8 border-b-2 border-l-2 border-primary/40 rounded-bl"></div>
+<div class="absolute bottom-lg right-lg w-8 h-8 border-b-2 border-r-2 border-primary/40 rounded-br"></div>
+</div>
+</section>
+<!-- Sidebar Panel: AI Insights & Legend -->
+<aside class="w-80 flex flex-col gap-lg">
+<!-- AI Analysis Card -->
+<div class="glass-panel rounded-xl p-lg flex flex-col gap-md">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-[18px] text-on-surface">AI Intelligence</h3>
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">psychology</span>
+</div>
+<div class="space-y-sm">
+<div class="flex justify-between items-center py-sm border-b border-white/5">
+<span class="text-body-sm text-on-surface-variant">Confidence Rating</span>
+<span class="font-mono-data text-primary text-[16px]">99.4%</span>
+</div>
+<div class="flex justify-between items-center py-sm border-b border-white/5">
+<span class="text-body-sm text-on-surface-variant">Frames Scanned</span>
+<span class="font-mono-data text-on-surface">1,402,911</span>
+</div>
+<div class="flex justify-between items-center py-sm border-b border-white/5">
+<span class="text-body-sm text-on-surface-variant">Objects Indexed</span>
+<span class="font-mono-data text-on-surface">429</span>
+</div>
+</div>
+<div class="mt-md p-md bg-primary/5 border border-primary/20 rounded-lg">
+<div class="flex items-center gap-sm mb-xs">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="text-[10px] font-label-bold uppercase tracking-wider text-primary">Pattern Match Found</span>
+</div>
+<p class="text-[12px] text-on-surface-variant leading-relaxed">
+                            Detected subsurface structural anomaly at <span class="text-on-surface">Sector 7-Gamma</span>. Higher regolith density suggests ancient lava tube formation.
+                        </p>
+</div>
+</div>
+<!-- Detection Legend -->
+<div class="glass-panel rounded-xl p-lg flex-1">
+<h3 class="font-label-bold text-[11px] uppercase tracking-widest text-on-surface-variant mb-lg">Detection Legend</h3>
+<div class="space-y-md">
+<div class="flex items-center gap-md group cursor-pointer">
+<div class="w-10 h-10 rounded bg-primary/10 border border-primary/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">adjust</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center">
+<span class="font-body-md font-semibold">Craters</span>
+<span class="text-body-sm text-on-surface-variant">212</span>
+</div>
+<div class="w-full bg-white/5 h-1 rounded-full mt-xs overflow-hidden">
+<div class="bg-primary h-full w-3/4"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-md group cursor-pointer">
+<div class="w-10 h-10 rounded bg-secondary/10 border border-secondary/40 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">texture</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center">
+<span class="font-body-md font-semibold">Boulders</span>
+<span class="text-body-sm text-on-surface-variant">148</span>
+</div>
+<div class="w-full bg-white/5 h-1 rounded-full mt-xs overflow-hidden">
+<div class="bg-secondary h-full w-1/2"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-md group cursor-pointer">
+<div class="w-10 h-10 rounded bg-error/10 border border-error/40 flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[20px]">warning</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center">
+<span class="font-body-md font-semibold">Hazards</span>
+<span class="text-body-sm text-on-surface-variant">69</span>
+</div>
+<div class="w-full bg-white/5 h-1 rounded-full mt-xs overflow-hidden">
+<div class="bg-error h-full w-1/4"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-xl">
+<button class="w-full py-md border border-white/10 hover:bg-white/5 text-on-surface-variant font-label-bold text-[12px] rounded-lg transition-all flex items-center justify-center gap-sm">
+<span class="material-symbols-outlined text-[18px]">export_notes</span> EXPORT RAW DATA
+                        </button>
+</div>
+</div>
+</aside>
+</div>
+<!-- Status Bar -->
+<footer class="h-12 bg-surface-container-low border-t border-white/5 flex items-center px-margin justify-between">
+<div class="flex items-center gap-lg">
+<div class="flex items-center gap-sm">
+<span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
+<span class="font-label-bold text-[11px] text-primary tracking-widest uppercase">Live AI Analysis</span>
+</div>
+<div class="h-4 w-[1px] bg-white/10"></div>
+<span class="text-[11px] text-on-surface-variant font-mono-data">Scanning Lunar Surface... 74% Complete</span>
+</div>
+<div class="flex items-center gap-xl">
+<div class="flex gap-md">
+<div class="flex flex-col items-center">
+<span class="text-[9px] text-on-surface-variant font-label-bold">UPLINK</span>
+<div class="flex gap-1 mt-1">
+<div class="w-1 h-3 bg-primary rounded-sm"></div>
+<div class="w-1 h-3 bg-primary rounded-sm"></div>
+<div class="w-1 h-3 bg-primary rounded-sm"></div>
+<div class="w-1 h-2 bg-white/10 rounded-sm"></div>
+</div>
+</div>
+<div class="flex flex-col items-center">
+<span class="text-[9px] text-on-surface-variant font-label-bold">STORAGE</span>
+<span class="text-mono-data text-[11px] text-on-surface mt-1">82%</span>
+</div>
+</div>
+<div class="h-4 w-[1px] bg-white/10"></div>
+<span class="text-mono-data text-[11px] text-on-surface-variant">LUNA_SVC_STABLE_0.2.4</span>
+</div>
+</footer>
+</main>
+<script>
+        // Micro-interactions for the Image Analysis Panel
+        document.addEventListener('DOMContentLoaded', () => {
+            const scanBar = document.querySelector('.scan-line');
+            // Adding dynamic effects if needed
+            console.log('LunaVision AI Analysis Module Initialized');
+        });
+    </script>
+</body></html>

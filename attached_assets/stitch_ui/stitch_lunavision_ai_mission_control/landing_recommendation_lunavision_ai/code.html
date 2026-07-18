@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LunaVision AI | Landing Recommendation</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-container": "#613b00",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary": "#00344d",
+                        "surface-container-lowest": "#0a0f12",
+                        "surface-container-high": "#252b2e",
+                        "surface-container-highest": "#303539",
+                        "secondary-fixed-dim": "#89ceff",
+                        "tertiary-fixed-dim": "#ffb960",
+                        "primary-container": "#38bdf8",
+                        "background": "#0f1418",
+                        "surface-dim": "#0f1418",
+                        "inverse-surface": "#dee3e8",
+                        "on-error": "#690005",
+                        "on-tertiary": "#472a00",
+                        "on-secondary-container": "#00344e",
+                        "inverse-on-surface": "#2c3135",
+                        "surface-container": "#1b2024",
+                        "on-primary-fixed": "#001e2c",
+                        "error": "#ffb4ab",
+                        "surface-bright": "#343a3e",
+                        "primary-fixed": "#c4e7ff",
+                        "error-container": "#93000a",
+                        "on-background": "#dee3e8",
+                        "on-surface": "#dee3e8",
+                        "on-primary": "#00354a",
+                        "on-secondary-fixed": "#001e2f",
+                        "on-tertiary-fixed": "#2a1700",
+                        "on-surface-variant": "#bdc8d1",
+                        "tertiary": "#ffc176",
+                        "surface-variant": "#303539",
+                        "on-primary-container": "#004965",
+                        "on-primary-fixed-variant": "#004c69",
+                        "secondary-fixed": "#c9e6ff",
+                        "secondary-container": "#00a2e6",
+                        "outline-variant": "#3e484f",
+                        "primary": "#8ed5ff",
+                        "tertiary-container": "#f1a02b",
+                        "on-secondary-fixed-variant": "#004c6e",
+                        "inverse-primary": "#00668a",
+                        "primary-fixed-dim": "#7bd0ff",
+                        "secondary": "#89ceff",
+                        "surface": "#0f1418",
+                        "tertiary-fixed": "#ffddb8",
+                        "surface-container-low": "#171c20",
+                        "on-tertiary-fixed-variant": "#653e00",
+                        "surface-tint": "#7bd0ff",
+                        "outline": "#87929a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "sm": "12px",
+                        "lg": "24px",
+                        "sidebar_width_expanded": "260px",
+                        "xs": "8px",
+                        "sidebar_width_collapsed": "72px",
+                        "margin": "32px",
+                        "gutter": "24px",
+                        "base": "4px",
+                        "xl": "32px",
+                        "md": "16px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Montserrat"],
+                        "headline-md": ["Montserrat"],
+                        "mono-data": ["JetBrains Mono"],
+                        "headline-lg": ["Montserrat"],
+                        "body-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "label-bold": ["Inter"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(15, 20, 24, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .landing-pulse {
+            animation: pulse-ring 2s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 0.3; }
+            100% { transform: scale(0.8); opacity: 0.8; }
+        }
+        .scan-line {
+            height: 2px;
+            background: linear-gradient(to right, transparent, #38bdf8, transparent);
+            position: absolute;
+            width: 100%;
+            top: 0;
+            animation: scan 4s linear infinite;
+            z-index: 10;
+        }
+        @keyframes scan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md min-h-screen overflow-hidden">
+<!-- Side Navigation Bar -->
+<aside class="fixed left-0 top-0 h-screen w-sidebar_width_expanded border-r border-white/10 bg-surface/80 backdrop-blur-xl flex flex-col py-lg z-50">
+<div class="px-md mb-xl">
+<h1 class="font-display-lg text-headline-md font-bold text-primary">LunaVision AI</h1>
+<p class="text-body-sm text-on-surface-variant">Deep Space Ops</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center px-lg py-md text-on-surface-variant hover:bg-white/5 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-md">dashboard</span>
+<span class="font-body-md">Mission Dashboard</span>
+</a>
+<a class="flex items-center px-lg py-md text-on-surface-variant hover:bg-white/5 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-md">image_search</span>
+<span class="font-body-md">Image Analysis</span>
+</a>
+<a class="flex items-center px-lg py-md text-on-surface-variant hover:bg-white/5 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-md">landscape</span>
+<span class="font-body-md">Terrain Analysis</span>
+</a>
+<!-- Active Tab -->
+<a class="flex items-center px-lg py-md border-l-4 border-primary bg-primary/10 text-primary font-bold scale-98 active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-md">landslide</span>
+<span class="font-body-md">Landing Recommendation</span>
+</a>
+<a class="flex items-center px-lg py-md text-on-surface-variant hover:bg-white/5 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-md">precision_manufacturing</span>
+<span class="font-body-md">Rover Navigation</span>
+</a>
+<a class="flex items-center px-lg py-md text-on-surface-variant hover:bg-white/5 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-md">description</span>
+<span class="font-body-md">Mission Reports</span>
+</a>
+<a class="flex items-center px-lg py-md text-on-surface-variant hover:bg-white/5 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mr-md">psychology</span>
+<span class="font-body-md">AI Assistant</span>
+</a>
+<a class="flex items-center px-lg py-md text-on-surface-variant hover:bg-white/5 transition-all duration-200 mt-auto" href="#">
+<span class="material-symbols-outlined mr-md">settings</span>
+<span class="font-body-md">Settings</span>
+</a>
+</nav>
+</aside>
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 right-0 left-sidebar_width_expanded h-16 border-b border-white/10 bg-surface/60 backdrop-blur-md flex justify-between items-center px-margin z-40">
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-primary">rocket_launch</span>
+<span class="font-display-lg text-headline-md font-bold text-on-surface">Mission: LUNA-01</span>
+</div>
+<div class="flex items-center gap-lg">
+<div class="flex gap-md text-on-surface-variant">
+<span class="material-symbols-outlined hover:text-primary transition-colors cursor-pointer">language</span>
+<span class="material-symbols-outlined hover:text-primary transition-colors cursor-pointer">wifi</span>
+<span class="material-symbols-outlined hover:text-primary transition-colors cursor-pointer relative">
+                    notifications
+                    <span class="absolute top-0 right-0 w-2 h-2 bg-error rounded-full"></span>
+</span>
+</div>
+<div class="flex items-center gap-sm border-l border-white/10 pl-lg">
+<img class="w-8 h-8 rounded-full border border-primary/50" data-alt="Mission Commander profile portrait with high-tech communications headset, set against a backdrop of glowing digital lunar maps and diagnostic data displays. The lighting is low-key with cyan and deep navy tones, emphasizing a professional aerospace command center atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDyCnKNKIuqET62B3g4HPy8CbMSqozTFR2SIJo2ys7UGsKP_YHShN7Qdn4lTz7RXmcPW8YpT5bEHBEgFSTQkXyTs8837DuMD-0ls_fuIPHu_3AXlyKPanYWfd5KgEltYBrdcFvjkQiZ5rByyG0KqYOpY_qTK3DhLz4kcUO-vLWINZCRPMVQ8f1pF7pZNuqmQMg8jJqCl7hNl2M11IwZZVfc_YJOz4S-CFUJB-qlY5JzbJ1kg5ApGS3NhQ"/>
+<span class="text-body-sm font-label-bold uppercase tracking-wider">Commander V. Thorne</span>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="ml-sidebar_width_expanded pt-16 h-screen relative grid grid-cols-12 gap-gutter p-margin">
+<!-- Background Focal Point: Lunar Map -->
+<div class="absolute inset-0 z-0 overflow-hidden ml-sidebar_width_expanded mt-16 p-margin">
+<div class="relative w-full h-full rounded-xl overflow-hidden glass-panel">
+<div class="scan-line"></div>
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A hyper-realistic bird's-eye view of a desolate, cratered lunar surface under harsh, direct sunlight. The gray regolith is textured with fine dust and jagged rocks. Overlaid is a high-tech glowing green landing vector circle targeting a flat basin labeled Sector 7-G. The visual style is clinical, technical, and high-fidelity aerospace monitoring." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBEWzMBERilGmU-OZa0zo00vm8jb_eGI5TC3QoebcidKVmj4CFgIN77TmJb-fh9gWbuaP6lWZxGF7lW-03yqvgQimL0WyuruKRiNcxRn1LJlmsRr8_1ZOfzGiUD27K-iEIA_9U0lpSqiuTiT53EuPUUYwLCgEdcGVG1zQpKqXBRZwOqRsi-1JLJH3o-A_GjwZvm48VMItHtIpxw2iXV-7IOuleTW8UnM2OiVHAsSHZsLGs8oGUpwf-JPA')"></div>
+<!-- Landing Circle UI Overlay -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+<div class="w-64 h-64 border-4 border-tertiary-container rounded-full landing-pulse flex items-center justify-center">
+<div class="w-48 h-48 border border-tertiary-container/30 rounded-full flex items-center justify-center">
+<div class="w-32 h-32 border-2 border-tertiary-container/50 border-dashed rounded-full flex items-center justify-center">
+<span class="font-mono-data text-tertiary-container font-bold text-lg">SECTOR 7-G</span>
+</div>
+</div>
+</div>
+<div class="mt-md px-lg py-xs glass-panel border-tertiary-container/50 rounded-full">
+<span class="text-tertiary-container font-mono-data">COORDS: 41.40338, 2.17403</span>
+</div>
+</div>
+<!-- HUD Elements -->
+<div class="absolute top-lg right-lg text-right space-y-base">
+<p class="font-mono-data text-primary text-body-sm">ALTITUDE: 124.8 KM</p>
+<p class="font-mono-data text-primary text-body-sm">VELOCITY: 1,620 M/S</p>
+<p class="font-mono-data text-primary text-body-sm">AZIMUTH: 284.11°</p>
+</div>
+</div>
+</div>
+<!-- Foreground Widgets -->
+<div class="col-span-4 z-10 space-y-gutter self-start">
+<!-- Analysis Panel -->
+<section class="glass-panel p-lg rounded-xl flex flex-col gap-md">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">psychology</span>
+<h2 class="font-headline-md text-on-surface">AI Site Selection</h2>
+</div>
+<p class="text-on-surface-variant text-body-sm italic">"Primary site identified based on multi-spectral topographical analysis and orbital shadow trajectory forecasting."</p>
+<div class="space-y-md mt-sm">
+<div class="flex justify-between items-center p-md bg-white/5 rounded-lg border border-white/5">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary-container">straighten</span>
+<span class="text-body-md">Flat Terrain</span>
+</div>
+<span class="font-mono-data text-primary-container">Slope &lt; 2.4%</span>
+</div>
+<div class="flex justify-between items-center p-md bg-white/5 rounded-lg border border-white/5">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-tertiary">wb_sunny</span>
+<span class="text-body-md">Solar Exposure</span>
+</div>
+<span class="font-mono-data text-tertiary">14 Days</span>
+</div>
+<div class="flex justify-between items-center p-md bg-white/5 rounded-lg border border-white/5">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface-variant">grain</span>
+<span class="text-body-md">Low Dust</span>
+</div>
+<span class="font-mono-data text-on-surface-variant">Regolith Index: 0.12</span>
+</div>
+</div>
+<button class="mt-md w-full bg-primary-container hover:bg-primary text-on-primary-container font-label-bold py-md rounded-lg transition-all active:scale-95 uppercase tracking-widest">
+                    Confirm Target Sector
+                </button>
+</section>
+<!-- Secondary Sites Bento -->
+<div class="grid grid-cols-2 gap-md">
+<div class="glass-panel p-md rounded-lg flex flex-col gap-xs opacity-60 grayscale hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all">
+<span class="text-body-sm font-label-bold">SECTOR 3-A</span>
+<span class="text-error font-mono-data text-xs">9% CONFIDENCE</span>
+<span class="text-xs text-on-surface-variant">Unstable Slope</span>
+</div>
+<div class="glass-panel p-md rounded-lg flex flex-col gap-xs opacity-60 grayscale hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all">
+<span class="text-body-sm font-label-bold">SECTOR 9-F</span>
+<span class="text-tertiary font-mono-data text-xs">42% CONFIDENCE</span>
+<span class="text-xs text-on-surface-variant">Low Solar Path</span>
+</div>
+</div>
+</div>
+<div class="col-start-9 col-span-4 z-10 flex flex-col gap-gutter self-start">
+<!-- Metadata Cards Stack -->
+<div class="bg-primary/10 border border-primary/20 p-lg rounded-xl flex items-center gap-lg">
+<div class="bg-primary rounded-full p-md text-on-primary">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<div>
+<h3 class="font-display-lg text-headline-md text-primary leading-tight">SAFE LANDING</h3>
+<p class="text-body-sm text-on-surface-variant uppercase tracking-widest">Recommendation Engine Status</p>
+</div>
+</div>
+<div class="glass-panel p-lg rounded-xl flex flex-col items-center text-center">
+<span class="text-on-surface-variant uppercase text-xs font-label-bold tracking-tighter mb-base">AI Calculation Accuracy</span>
+<div class="text-display-lg font-mono-data text-primary">96%</div>
+<span class="text-body-md text-primary-container">Confidence Interval</span>
+<div class="w-full bg-white/10 h-1 mt-md rounded-full overflow-hidden">
+<div class="bg-primary h-full" style="width: 96%"></div>
+</div>
+</div>
+<div class="glass-panel p-lg rounded-xl flex justify-between items-center border-l-4 border-primary">
+<div>
+<span class="text-on-surface-variant text-xs uppercase font-label-bold">Risk Assessment</span>
+<h4 class="text-headline-md text-on-surface">LOW</h4>
+</div>
+<div class="text-primary opacity-20">
+<span class="material-symbols-outlined text-5xl">shield_lock</span>
+</div>
+</div>
+<!-- Real-time Log -->
+<div class="glass-panel p-md rounded-xl flex-1 flex flex-col gap-sm overflow-hidden">
+<h4 class="font-label-bold text-xs uppercase tracking-widest opacity-50 px-sm">System Telemetry Log</h4>
+<div class="font-mono-data text-xs space-y-base overflow-y-auto max-h-48 scrollbar-hide px-sm">
+<p class="text-primary/70">[04:12:01] Processing LROC data packets...</p>
+<p class="text-primary/70">[04:12:05] Spectral variance identified at 41.40N</p>
+<p class="text-primary/70">[04:12:09] Shadow depth calculated: 0.12m max</p>
+<p class="text-tertiary">[04:12:12] Neural network converging on Sector 7-G</p>
+<p class="text-primary/70">[04:12:15] Validating thermal inertia values...</p>
+<p class="text-primary/70">[04:12:18] Hazard avoidance mask applied.</p>
+<p class="text-primary font-bold animate-pulse">[04:12:20] STANDBY: SITE READY FOR FINAL APPROVAL</p>
+</div>
+</div>
+</div>
+</main>
+<!-- FAB Suppression: Not rendered on Recommendation Details screen as per UX Guidelines -->
+<script>
+        // Micro-interactions for technical atmosphere
+        document.addEventListener('mousemove', (e) => {
+            const panels = document.querySelectorAll('.glass-panel');
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            panels.forEach(panel => {
+                const shiftX = (x - 0.5) * 10;
+                const shiftY = (y - 0.5) * 10;
+                panel.style.transform = `translate(${shiftX}px, ${shiftY}px)`;
+                panel.style.transition = 'transform 0.2s ease-out';
+            });
+        });
+
+        // Toggle focus on sector click simulation
+        const landingTarget = document.querySelector('.landing-pulse').parentElement;
+        landingTarget.addEventListener('mousedown', () => {
+            landingTarget.style.transform = 'translate(-50%, -50%) scale(0.95)';
+        });
+        landingTarget.addEventListener('mouseup', () => {
+            landingTarget.style.transform = 'translate(-50%, -50%) scale(1)';
+        });
+    </script>
+</body></html>

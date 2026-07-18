@@ -1,0 +1,391 @@
+Read the uploaded Stitch UI project completely before making any changes.
+
+This project is for a hackathon.
+
+Project Name:
+LunaVision AI
+
+IMPORTANT:
+Do NOT regenerate the UI.
+Do NOT redesign everything.
+Modify the existing Stitch project only.
+
+Keep all existing layouts wherever possible.
+
+The goal is to reduce AI credit usage.
+
+------------------------------------------------
+
+PROJECT GOAL
+
+Build a professional NASA / ISRO inspired AI application that analyses lunar images and recommends the safest landing zone.
+
+The application must feel like mission control software.
+
+Dark Theme.
+
+Blue accent colors.
+
+Minimal animations.
+
+Professional typography.
+
+Everything should look clean and premium.
+
+No unnecessary effects.
+
+------------------------------------------------
+
+TARGET PLATFORM
+
+Mobile First
+
+Responsive
+
+Android friendly
+
+Tablet compatible
+
+------------------------------------------------
+
+REMOVE
+
+Authentication
+
+Signup
+
+Login
+
+Forgot Password
+
+OTP
+
+Profile creation
+
+Notifications
+
+Settings pages that are not required
+
+Dummy screens
+
+Unused components
+
+Example data
+
+Placeholder text
+
+------------------------------------------------
+
+KEEP ONLY
+
+Splash Screen
+
+Home Dashboard
+
+Upload Image
+
+Camera Capture
+
+Analysis Progress
+
+AI Result
+
+Landing Recommendation
+
+Hazard Detection
+
+Safe Zone Viewer
+
+Path Planning
+
+Mission Report
+
+AI Chat Assistant
+
+------------------------------------------------
+
+BOTTOM NAVIGATION
+
+Home
+
+Upload
+
+Mission
+
+Assistant
+
+Report
+
+------------------------------------------------
+
+HOME PAGE
+
+Display
+
+Mission Status
+
+AI Ready
+
+OpenRouter Connected
+
+Quick Upload Button
+
+Take Photo Button
+
+Recent Analyses
+
+System Health
+
+------------------------------------------------
+
+UPLOAD PAGE
+
+Select Image
+
+Capture Image
+
+Preview Image
+
+Analyse Button
+
+------------------------------------------------
+
+ANALYSIS SCREEN
+
+Animated progress indicator
+
+Show
+
+Detecting craters...
+
+Detecting rocks...
+
+Calculating slope...
+
+Estimating roughness...
+
+Finding hazards...
+
+Calculating safest landing area...
+
+Generating report...
+
+------------------------------------------------
+
+RESULT PAGE
+
+Display uploaded image.
+
+Overlay:
+
+Green Safe Zone
+
+Yellow Moderate Zone
+
+Red Hazard Zone
+
+Display
+
+Safety Score
+
+Landing Confidence
+
+Hazard Level
+
+Crater Count
+
+Rock Density
+
+Average Slope
+
+Terrain Roughness
+
+Dust Level
+
+Recommended Landing Zone
+
+------------------------------------------------
+
+MISSION REPORT
+
+Generate professional report.
+
+Include
+
+Mission Summary
+
+Detected Hazards
+
+Landing Recommendation
+
+Estimated Risk
+
+AI Explanation
+
+Export PDF Button
+
+------------------------------------------------
+
+AI ASSISTANT
+
+Chat interface.
+
+Uses OpenRouter API.
+
+Questions like
+
+Why is Zone A safest?
+
+Explain crater density.
+
+Explain slope.
+
+Suggest alternate landing area.
+
+How confident is the analysis?
+
+------------------------------------------------
+
+TECH STACK
+
+Frontend
+
+React
+
+TypeScript
+
+TailwindCSS
+
+Backend
+
+FastAPI
+
+Python
+
+OpenCV
+
+NumPy
+
+A* Path Planning
+
+OpenRouter API
+
+------------------------------------------------
+
+API
+
+Never hardcode API keys.
+
+Read API key from environment variable
+
+OPENROUTER_API_KEY
+
+Provide one file
+
+.env.example
+
+Example
+
+OPENROUTER_API_KEY=
+
+------------------------------------------------
+
+BACKEND
+
+Create clean API routes
+
+POST /analyse
+
+POST /chat
+
+GET /health
+
+POST /report
+
+------------------------------------------------
+
+IMAGE ANALYSIS
+
+Prepare backend to analyse
+
+Craters
+
+Rocks
+
+Large Boulders
+
+Loose Regolith
+
+Slope
+
+Terrain Roughness
+
+Shadow Regions
+
+Obstacle Density
+
+Safe Landing Area
+
+Safe Rover Path
+
+For now simulate values if model is unavailable.
+
+Keep backend modular so AI model can be connected later.
+
+------------------------------------------------
+
+PROJECT STRUCTURE
+
+Organize code cleanly
+
+components/
+
+pages/
+
+hooks/
+
+services/
+
+api/
+
+backend/
+
+utils/
+
+assets/
+
+No duplicate code.
+
+------------------------------------------------
+
+CODE QUALITY
+
+Use reusable components.
+
+Avoid unnecessary libraries.
+
+Avoid large dependencies.
+
+Write clean comments.
+
+Optimize for fast loading.
+
+------------------------------------------------
+
+OUTPUT
+
+Return a fully working project.
+
+Fix all compilation errors.
+
+Run without crashes.
+
+Maintain responsive layout.
+
+Do not leave placeholder pages.
+
+Do not ask unnecessary questions.
+
+If something is unavailable, simulate realistic outputs.
+
+Focus on producing a polished hackathon-ready application while minimizing code generation and AI credit usage.
