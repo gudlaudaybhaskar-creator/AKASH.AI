@@ -1,0 +1,73 @@
+{
+  "$schema": "https://lunavision.ai/schemas/model-manifest.json",
+  "version": "1.0.0",
+  "models": [
+    {
+      "id": "crater_detection",
+      "file": "crater_detection.onnx",
+      "stage": 2,
+      "description": "Detects and counts lunar impact craters from orbital imagery",
+      "inputName": "image",
+      "inputShape": [1, 3, 512, 512],
+      "outputNames": ["count", "boxes", "coverage"],
+      "normalisation": "imagenet",
+      "device": "auto"
+    },
+    {
+      "id": "rock_detection",
+      "file": "rock_detection.onnx",
+      "stage": 3,
+      "description": "Estimates surface rock and boulder density",
+      "inputName": "image",
+      "inputShape": [1, 3, 512, 512],
+      "outputNames": ["density", "boulder_count", "coverage", "clearest_region"],
+      "normalisation": "imagenet",
+      "device": "auto"
+    },
+    {
+      "id": "shadow_detection",
+      "file": "shadow_detection.onnx",
+      "stage": 4,
+      "description": "Maps shadowed regions and estimates solar elevation angle",
+      "inputName": "image",
+      "inputShape": [1, 3, 512, 512],
+      "outputNames": ["shadow_mask", "coverage", "sun_angle"],
+      "normalisation": "unit",
+      "device": "auto"
+    },
+    {
+      "id": "terrain_classification",
+      "file": "terrain_classification.onnx",
+      "stage": 5,
+      "description": "Classifies terrain into flat_mare / rough_highland / crater_floor / shadowed / mixed",
+      "inputName": "image",
+      "inputShape": [1, 3, 224, 224],
+      "outputNames": ["class_probs", "flat_fraction", "flat_center"],
+      "normalisation": "imagenet",
+      "device": "auto"
+    },
+    {
+      "id": "slope_estimation",
+      "file": "slope_estimation.onnx",
+      "stage": 6,
+      "description": "Estimates surface slope in degrees via photoclinometry",
+      "inputName": "image",
+      "inputShape": [1, 3, 512, 512],
+      "outputNames": ["slope_map", "average_deg", "max_deg", "flat_region_deg"],
+      "normalisation": "unit",
+      "device": "auto"
+    },
+    {
+      "id": "landing_zone",
+      "file": "landing_zone.onnx",
+      "stage": 8,
+      "description": "Predicts three candidate landing zones with normalised image coordinates",
+      "inputName": "image",
+      "inputShape": [1, 3, 512, 512],
+      "outputNames": ["zones"],
+      "outputDescription": "float32[3, 5] — each row: [x, y, radius, confidence, type_index] where type: 0=safe 1=moderate 2=hazard",
+      "normalisation": "imagenet",
+      "device": "auto"
+    }
+  ]
+}

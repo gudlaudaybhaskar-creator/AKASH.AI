@@ -15,5 +15,13 @@
   "devDependencies": {
     "prettier": "^3.9.5",
     "typescript": "~5.9.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@img/sharp-libvips-linux-x64",
+      "@img/sharp-linux-x64",
+      "onnxruntime-node",
+      "sharp"
+    ]
   }
 }
