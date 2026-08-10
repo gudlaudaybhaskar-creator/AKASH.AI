@@ -41,10 +41,10 @@ export async function preprocessImage(
 ): Promise<PreprocessResult> {
   const { width, height, normalisation, nchw = true } = opts;
 
-  // Dynamic import so the module is only loaded when actually needed
-  let sharp: typeof import("sharp");
+  let sharpInst: any;
   try {
-    sharp = (await import("sharp")).default as unknown as typeof import("sharp");
+    const imported = await import("sharp");
+    sharpInst = imported.default || imported;
   } catch {
     throw new Error(
       "sharp is not installed. Run: pnpm add sharp --filter @workspace/api-server",
@@ -52,7 +52,7 @@ export async function preprocessImage(
   }
 
   // Decode, resize, and extract raw RGB bytes
-  const { data: rawPixels, info } = await sharp(imageBuffer)
+  const { data: rawPixels, info } = await sharpInst(imageBuffer)
     .resize(width, height, { fit: "fill" })
     .removeAlpha()
     .raw()

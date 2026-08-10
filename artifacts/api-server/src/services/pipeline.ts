@@ -6,12 +6,8 @@
  *   Priority 2 — OpenRouter vision/text API (requires OPENROUTER_API_KEY)
  *   Priority 3 — Deterministic computation (roughness, hazard — always available)
  *
- * Parallel rounds:
- *   Round 1 [parallel] — Stages 1–4: preprocessor, craterDetector, rockDetector, shadowDetector
- *   Round 2 [parallel] — Stage 5 terrainSegmentor + Stage 6 slopeEstimator
- *                         + Stage 7 roughnessEstimator (instant computation)
- *   Round 3 [parallel] — Stage 8 landingZoneGenerator + Stage 9 hazardMapper (instant computation)
- *   Round 4            — Stage 10 recommendationEngine
+ * Stages are now collapsed into a single UnifiedAnalyzer API call to reduce latency
+ * and avoid rate limits, unless a local deterministic model is available.
  */
 
 import { logger } from "../lib/logger";
@@ -21,17 +17,20 @@ import type { TerrainClassificationModel } from "../models/terrain/TerrainClassi
 import type { LandingZoneModel } from "../models/landing/LandingZoneModel";
 import type { CraterModelOutput, TerrainModelOutput, LandingZoneModelOutput } from "../models/types";
 import { TERRAIN_CLASSES } from "../models/types";
-
-import { runPreprocessor, type PreprocessResult } from "./preprocessor";
-import { runCraterDetector, parseCraterData, type CraterData } from "./craterDetector";
-import { runRockDetector, type RockData } from "./rockDetector";
-import { runShadowDetector, type ShadowData } from "./shadowDetector";
-import { runTerrainSegmentor, parseTerrainData, type TerrainData } from "./terrainSegmentor";
-import { runSlopeEstimator, type SlopeData } from "./slopeEstimator";
+import { parseCraterData, type CraterData } from "./craterDetector";
+import { parseRockData } from "./rockDetector";
+import { parseShadowData } from "./shadowDetector";
+import { parseSlopeData } from "./slopeEstimator";
+import { type PreprocessResult } from "./preprocessor";
+import { type RockData } from "./rockDetector";
+import { type ShadowData } from "./shadowDetector";
+import { runUnifiedAnalyzer } from "./unifiedAnalyzer";
+import { parseTerrainData, type TerrainData } from "./terrainSegmentor";
+import { type SlopeData } from "./slopeEstimator";
 import { runRoughnessEstimator, type RoughnessData } from "./roughnessEstimator";
-import { runLandingZoneGenerator, parseZoneData, type ZoneData } from "./landingZoneGenerator";
+import { parseZoneData, type ZoneData } from "./landingZoneGenerator";
 import { runHazardMapper, type HazardData } from "./hazardMapper";
-import { runRecommendationEngine } from "./recommendationEngine";
+import { parseRecommendationResult, type RecommendationResult } from "./recommendationEngine";
 
 export interface AnalysisResult {
   safetyScore: number;
@@ -52,6 +51,8 @@ export interface AnalysisResult {
     y: number;
     radius: number;
   }>;
+  hazardRegion?: { x: number; y: number; radius: number };
+  rockRegion?: { x: number; y: number; radius: number };
 }
 
 export interface PipelineDebug {
@@ -69,11 +70,8 @@ export interface PipelineDebug {
 }
 
 // ── Local model adapters ──────────────────────────────────────────────────────
-// Each adapter converts the typed model output into the CraterData / TerrainData
-// / ZoneData shape that the rest of the pipeline expects.
 
 function craterModelOutputToCraterData(out: CraterModelOutput): CraterData {
-  // CraterDetectionModel injects total/large/medium/small as bonus fields
   const ext = out as CraterModelOutput & {
     total?: number; large?: number; medium?: number; small?: number;
   };
@@ -110,7 +108,7 @@ function landingModelOutputToZoneData(out: LandingZoneModelOutput): ZoneData {
   return parseZoneData({
     zones: out.zones.map((z, i) => ({
       id: `z${i + 1}`,
-      name: z.name ?? ["Zone Alpha", "Zone Beta", "Zone Gamma"][i],
+      name: (z as any).name ?? ["Zone Alpha", "Zone Beta", "Zone Gamma"][i],
       type: z.type,
       confidence: z.confidence,
       x: z.x,
@@ -118,6 +116,18 @@ function landingModelOutputToZoneData(out: LandingZoneModelOutput): ZoneData {
       radius: z.radius,
     })),
   });
+}
+
+function buildDeterministicRecommendation(hazard: HazardData, zones: ZoneData): RecommendationResult {
+  const safe = zones.zones.find(z => z.type === "safe");
+  const baseConfidence = safe ? safe.confidence : 60;
+  const penalty = hazard.level === "CRITICAL" ? 40 : hazard.level === "HIGH" ? 20 : hazard.level === "MODERATE" ? 5 : 0;
+  
+  return {
+    safetyScore: Math.max(0, 100 - penalty),
+    landingConfidence: Math.max(0, baseConfidence - (penalty / 2)),
+    recommendedZone: safe ? `${safe.name} — Primary safe sector at (${safe.x.toFixed(2)}, ${safe.y.toFixed(2)})` : "No safe zone recommended",
+  };
 }
 
 // ── Pipeline ──────────────────────────────────────────────────────────────────
@@ -131,121 +141,81 @@ export async function runPipeline(
   const localModelsUsed: string[] = [];
   const registry = ModelRegistry.getInstance();
 
-  // Pre-decode the image buffer once — local models consume the buffer,
-  // OpenRouter services use the original base64 string.
   const imageBuffer = Buffer.from(imageBase64, "base64");
 
-  // ── Round 1: preprocess + crater + rock + shadow (all parallel) ─────────────
-  logger.info("Pipeline Round 1 — preprocess, crater, rock, shadow (parallel)");
+  logger.info("Pipeline Start — running unified AI vision request");
 
   const craterModel = registry.getModel<CraterDetectionModel>("crater_detection");
-
-  const [preprocess, craters, rocks, shadows] = await Promise.all([
-    // Stage 1 — preprocessor (always OpenRouter; lightweight describe call)
-    runPreprocessor(imageBase64, apiKey),
-
-    // Stage 2 — crater detection
-    (async (): Promise<CraterData> => {
-      if (craterModel) {
-        logger.info("Stage 2: using local CraterDetectionModel");
-        localModelsUsed.push("crater_detection");
-        const out = await craterModel.infer(imageBuffer) as CraterModelOutput;
-        return craterModelOutputToCraterData(out);
-      }
-      return runCraterDetector(imageBase64, apiKey);
-    })(),
-
-    // Stage 3 — rock detection (OpenRouter; no local model registered yet)
-    runRockDetector(imageBase64, apiKey),
-
-    // Stage 4 — shadow detection (OpenRouter; no local model registered yet)
-    runShadowDetector(imageBase64, apiKey),
-  ]);
-
-  timings["round1"] = Date.now() - t0;
-  logger.info({ ms: timings["round1"], localModels: localModelsUsed.length }, "Round 1 complete");
-
-  // ── Round 2: terrain + slope (parallel) + roughness (instant) ──────────────
-  logger.info("Pipeline Round 2 — terrain segmentation, slope estimation, roughness");
-  const t2 = Date.now();
-
   const terrainModel = registry.getModel<TerrainClassificationModel>("terrain_classification");
+  const landingModel = registry.getModel<LandingZoneModel>("landing_zone");
 
-  const [terrain, slope] = await Promise.all([
-    // Stage 5 — terrain segmentation
-    (async (): Promise<TerrainData> => {
-      if (terrainModel) {
-        logger.info("Stage 5: using local TerrainClassificationModel");
-        localModelsUsed.push("terrain_classification");
-        const out = await terrainModel.infer(imageBuffer) as TerrainModelOutput;
-        return terrainModelOutputToTerrainData(out);
-      }
-      return runTerrainSegmentor(imageBase64, craters, rocks, shadows, apiKey);
-    })(),
+  // Single AI Call for everything
+  let unified;
+  try {
+    unified = await runUnifiedAnalyzer(imageBase64, apiKey);
+  } catch (err: any) {
+    logger.warn({ err: err.message }, "Unified AI request failed, falling back to deterministic defaults");
+    unified = {
+      preprocess: {
+        isLunarSurface: true,
+        quality: "good" as const,
+        lightingCondition: "moderate" as const,
+        dominantFeature: "mixed" as const,
+        imageDescription: "Offline/Fallback Analysis",
+        confidenceFactor: 0.5
+      },
+      craters: parseCraterData({}),
+      rocks: parseRockData({}),
+      shadows: parseShadowData({}),
+      terrain: parseTerrainData({}),
+      slope: parseSlopeData({}),
+      zones: parseZoneData({}),
+    };
+  }
+  
+  let { preprocess, craters, rocks, shadows, terrain, slope, zones } = unified;
 
-    // Stage 6 — slope estimation (OpenRouter; no local model registered yet)
-    runSlopeEstimator(imageBase64, shadows, {
-      dominantType: "mixed",
-      flatFraction: 0.35,
-      roughFraction: 0.35,
-      craterFloorFraction: 0.15,
-      segments: [],
-      flatRegionCenter: { x: 0.35, y: 0.35 },
-    }, apiKey),
-  ]);
+  if (craterModel) {
+    logger.info("Stage 2: using local CraterDetectionModel instead of API");
+    localModelsUsed.push("crater_detection");
+    const out = await craterModel.infer(imageBuffer) as CraterModelOutput;
+    craters = craterModelOutputToCraterData(out);
+  }
+
+  if (terrainModel) {
+    logger.info("Stage 5: using local TerrainClassificationModel");
+    localModelsUsed.push("terrain_classification");
+    const out = await terrainModel.infer(imageBuffer) as TerrainModelOutput;
+    terrain = terrainModelOutputToTerrainData(out);
+  }
 
   // Stage 7 — roughness (pure computation, always instant)
   const roughness: RoughnessData = runRoughnessEstimator(craters, rocks, shadows, slope);
 
-  timings["round2"] = Date.now() - t2;
-  logger.info({ ms: timings["round2"] }, "Round 2 complete");
+  if (landingModel) {
+    logger.info("Stage 8: using local LandingZoneModel");
+    localModelsUsed.push("landing_zone");
+    const out = await landingModel.infer(imageBuffer) as LandingZoneModelOutput;
+    zones = landingModelOutputToZoneData(out);
+  }
 
-  // ── Round 3: zone generation + hazard mapping (parallel) ───────────────────
-  logger.info("Pipeline Round 3 — landing zone generation + hazard mapping");
-  const t3 = Date.now();
+  // Stage 9 — hazard mapping (pure computation, always instant)
+  const hazard = runHazardMapper(craters, rocks, shadows, slope, roughness);
 
-  const landingModel = registry.getModel<LandingZoneModel>("landing_zone");
+  // Stage 10 — recommendation Engine (deterministic to avoid extra API call)
+  const recommendation = buildDeterministicRecommendation(hazard, zones);
 
-  const [zones, hazard] = await Promise.all([
-    // Stage 8 — landing zone generation
-    (async (): Promise<ZoneData> => {
-      if (landingModel) {
-        logger.info("Stage 8: using local LandingZoneModel");
-        localModelsUsed.push("landing_zone");
-        const out = await landingModel.infer(imageBuffer) as LandingZoneModelOutput;
-        return landingModelOutputToZoneData(out);
-      }
-      return runLandingZoneGenerator(
-        imageBase64, craters, rocks, shadows, terrain, slope, roughness, apiKey,
-      );
-    })(),
-
-    // Stage 9 — hazard mapping (pure computation, always instant)
-    Promise.resolve(runHazardMapper(craters, rocks, shadows, slope, roughness)),
-  ]);
-
-  timings["round3"] = Date.now() - t3;
-  logger.info({ ms: timings["round3"] }, "Round 3 complete");
-
-  // ── Round 4: recommendation synthesis ──────────────────────────────────────
-  logger.info("Pipeline Round 4 — recommendation engine");
-  const t4 = Date.now();
-  const recommendation = await runRecommendationEngine(
-    preprocess, craters, rocks, slope, roughness, zones, hazard, apiKey,
-  );
-  timings["round4"] = Date.now() - t4;
   timings["total"] = Date.now() - t0;
 
   logger.info(
     {
       total: timings["total"],
       localModelsUsed,
-      openRouterStages: 10 - localModelsUsed.length,
+      openRouterStages: 1, // Now only 1 call
     },
     "Pipeline complete",
   );
 
-  // ── Assemble final AnalysisResult ──────────────────────────────────────────
   const result: AnalysisResult = {
     safetyScore: recommendation.safetyScore,
     landingConfidence: recommendation.landingConfidence,
@@ -257,6 +227,8 @@ export async function runPipeline(
     dustLevel: roughness.dustLevel,
     recommendedZone: recommendation.recommendedZone,
     zones: zones.zones,
+    hazardRegion: craters.highDensityRegion,
+    rockRegion: rocks.highDensityRegion,
   };
 
   const debug: PipelineDebug = {

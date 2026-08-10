@@ -85,7 +85,13 @@ export default function AnalysisScreen() {
         apiDone.current = true;
         if (animDone.current) navigateAway();
       })
-      .catch(() => setError(true));
+      .catch((err) => {
+        console.error("Analysis API failed:", err);
+        setError(true);
+        // Do not hang! Even on error, we proceed so the UI doesn't get permanently stuck
+        apiDone.current = true;
+        if (animDone.current) navigateAway();
+      });
   }, []);
 
   function navigateAway() {

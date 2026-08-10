@@ -16,9 +16,17 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { setBaseUrl } from '@workspace/api-client-react';
 
-// Set API base URL for the Expo client (runs outside the web proxy)
-setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
+let API_BASE_URL = '';
+if (process.env.NODE_ENV === 'production' && process.env.EXPO_PUBLIC_DOMAIN) {
+  API_BASE_URL = `https://${process.env.EXPO_PUBLIC_DOMAIN}`;
+} else {
+  console.warn("CONFIGURATION WARNING: API base URL is missing. Falling back to http://127.0.0.1:5000.");
+  API_BASE_URL = 'http://127.0.0.1:5000';
+}
+setBaseUrl(API_BASE_URL);
 
+// Export for MissionContext which currently uses fetch directly
+export const BASE_URL = API_BASE_URL;
 SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient();

@@ -24,6 +24,7 @@ export default function UploadScreen() {
   const insets = useSafeAreaInsets();
   const { setImage, imageUri } = useMission();
   const [loading, setLoading] = useState(false);
+  const [aspectRatio, setAspectRatio] = useState(4/3);
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
 
   async function pickFromGallery() {
@@ -42,6 +43,7 @@ export default function UploadScreen() {
       });
       if (!result.canceled && result.assets[0]) {
         const asset = result.assets[0];
+        setAspectRatio(asset.width / (asset.height || 1));
         setImage(asset.uri, asset.base64 ?? '');
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
@@ -66,6 +68,7 @@ export default function UploadScreen() {
       });
       if (!result.canceled && result.assets[0]) {
         const asset = result.assets[0];
+        setAspectRatio(asset.width / (asset.height || 1));
         setImage(asset.uri, asset.base64 ?? '');
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
@@ -101,7 +104,7 @@ export default function UploadScreen() {
 
         {/* Image preview or picker */}
         {imageUri ? (
-          <GlassCard style={styles.previewCard} padding={0}>
+          <GlassCard style={[styles.previewCard, { height: undefined, aspectRatio: Math.min(Math.max(aspectRatio, 0.5), 2.5) }] as any} padding={0}>
             {/* Scan corner decoration */}
             <View style={[styles.corner, styles.cTL, { borderColor: colors.primary }]} />
             <View style={[styles.corner, styles.cTR, { borderColor: colors.primary }]} />
@@ -145,16 +148,18 @@ export default function UploadScreen() {
             <Text style={[styles.sourceBtnSub, { color: colors.mutedForeground }]}>Photo library</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[styles.sourceBtn, { backgroundColor: colors.surfaceContainer, borderColor: colors.glassBorder }]}
-            onPress={captureWithCamera}
-            disabled={loading}
-            activeOpacity={0.8}
-          >
-            <Feather name="camera" size={28} color={colors.primary} />
-            <Text style={[styles.sourceBtnTitle, { color: colors.foreground }]}>Camera</Text>
-            <Text style={[styles.sourceBtnSub, { color: colors.mutedForeground }]}>Capture live</Text>
-          </TouchableOpacity>
+          {Platform.OS !== 'web' && (
+            <TouchableOpacity
+              style={[styles.sourceBtn, { backgroundColor: colors.surfaceContainer, borderColor: colors.glassBorder }]}
+              onPress={captureWithCamera}
+              disabled={loading}
+              activeOpacity={0.8}
+            >
+              <Feather name="camera" size={28} color={colors.primary} />
+              <Text style={[styles.sourceBtnTitle, { color: colors.foreground }]}>Camera</Text>
+              <Text style={[styles.sourceBtnSub, { color: colors.mutedForeground }]}>Capture live</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {imageUri && (
@@ -204,7 +209,7 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 100, borderWidth: 1 },
   chipText: { fontSize: 10, fontWeight: '700' as const, letterSpacing: 0.8 },
   subtitle: { fontSize: 13, lineHeight: 20 },
-  previewCard: { height: 240, overflow: 'hidden', borderRadius: 16, position: 'relative' },
+  previewCard: { overflow: 'hidden', borderRadius: 16, position: 'relative' },
   corner: { position: 'absolute', width: 20, height: 20, borderWidth: 2, zIndex: 10 },
   cTL: { top: 10, left: 10, borderRightWidth: 0, borderBottomWidth: 0 },
   cTR: { top: 10, right: 10, borderLeftWidth: 0, borderBottomWidth: 0 },
@@ -219,10 +224,10 @@ const styles = StyleSheet.create({
   dropHint: { fontSize: 12, textAlign: 'center', paddingHorizontal: 20 },
   sectionLabel: { marginBottom: 4 },
   sourceGrid: { flexDirection: 'row', gap: 12 },
-  sourceBtn: { flex: 1, borderRadius: 14, borderWidth: 1, paddingVertical: 20, alignItems: 'center', gap: 8 },
+  sourceBtn: { flex: 1, borderRadius: 14, borderWidth: 1, paddingVertical: 20, alignItems: 'center', gap: 8, elevation: 3, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 4 },
   sourceBtnTitle: { fontSize: 14, fontWeight: '600' as const },
   sourceBtnSub: { fontSize: 11 },
-  analyseBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingVertical: 16, borderRadius: 14 },
+  analyseBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingVertical: 16, borderRadius: 14, elevation: 4, shadowColor: '#000', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.25, shadowRadius: 5 },
   analyseBtnText: { fontSize: 14, fontWeight: '700' as const, letterSpacing: 1.2 },
   clearBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 10, borderWidth: 1 },
   clearBtnText: { fontSize: 13 },

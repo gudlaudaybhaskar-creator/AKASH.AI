@@ -15,6 +15,7 @@ import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useColors } from '@/hooks/useColors';
 import { useMission, ChatMessage } from '@/context/MissionContext';
+import { Skeleton } from '@/components/Skeleton';
 
 const SUGGESTED = [
   'Why is Zone Alpha safest?',
@@ -31,7 +32,7 @@ export default function AssistantScreen() {
   const [input, setInput] = useState('');
   const flatListRef = useRef<FlatList>(null);
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
-  const bottomPad = Platform.OS === 'web' ? 34 : insets.bottom;
+  const bottomPad = Platform.OS === 'web' ? 84 : insets.bottom;
 
   async function handleSend(text?: string) {
     const content = (text ?? input).trim();
@@ -137,7 +138,11 @@ export default function AssistantScreen() {
                     <Feather name="cpu" size={14} color={colors.primary} />
                   </View>
                   <View style={[styles.bubble, styles.bubbleAI, { backgroundColor: colors.surfaceContainer, borderColor: colors.glassBorder }]}>
-                    <ActivityIndicator size="small" color={colors.primary} />
+                    <View style={{ gap: 8 }}>
+                      <Skeleton width={180} height={10} />
+                      <Skeleton width={120} height={10} />
+                      <Skeleton width={150} height={10} />
+                    </View>
                   </View>
                 </View>
               ) : null
@@ -151,7 +156,8 @@ export default function AssistantScreen() {
           {
             backgroundColor: colors.glassBackground,
             borderTopColor: colors.glassBorder,
-            paddingBottom: bottomPad + 8,
+            marginBottom: bottomPad,
+            paddingBottom: 8,
           },
         ]}>
           <TextInput

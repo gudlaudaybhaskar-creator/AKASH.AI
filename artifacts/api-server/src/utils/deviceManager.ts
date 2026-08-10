@@ -27,7 +27,7 @@ export interface DeviceInfo {
 }
 
 function detectProviders(): DeviceInfo {
-  const forced = (process.env["GPU_PROVIDER"] ?? "").toLowerCase().trim() as ExecutionProvider | "";
+  const forced = (process.env["GPU_PROVIDER"] ?? "").toLowerCase().trim();
 
   if (forced && forced !== "auto") {
     const providers: ExecutionProvider[] = forced === "cpu"

@@ -7,17 +7,18 @@ import {
   TouchableOpacity,
   Image,
   Platform,
-  Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
-import Svg, { Circle, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Rect, Text as SvgText, Polyline } from 'react-native-svg';
 import { useColors } from '@/hooks/useColors';
 import { GlassCard, MetricRow, SectionLabel } from '@/components/GlassCard';
 import { useMission } from '@/context/MissionContext';
+import { Skeleton } from '@/components/Skeleton';
 
-const SCREEN_W = Dimensions.get('window').width - 32;
+
 
 function ZoneTypeColor(type: string, colors: ReturnType<typeof useColors>) {
   if (type === 'safe') return colors.safe;
@@ -28,11 +29,52 @@ function ZoneTypeColor(type: string, colors: ReturnType<typeof useColors>) {
 export default function MissionScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { analysisResult, imageUri } = useMission();
+  const { analysisResult, imageUri, targetPin, setTargetPin, routes, fetchRoutes, recommendedRouteId, isAnalyzing } = useMission();
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
-  const imgH = (SCREEN_W - 32) * 0.65;
+  
+  const { width } = useWindowDimensions();
+  const maxW = 720;
+  const contentW = Math.min(width, maxW);
+  const SCREEN_W = contentW - 32;
+  const imgH = SCREEN_W * 0.65;
+
+  const handleMapPress = (evt: any) => {
+    if (evt.nativeEvent) {
+      // Use offsetX/Y for Web, locationX/Y for Native
+      const ex = evt.nativeEvent.offsetX ?? evt.nativeEvent.locationX;
+      const ey = evt.nativeEvent.offsetY ?? evt.nativeEvent.locationY;
+      if (ex !== undefined && ey !== undefined) {
+        setTargetPin({ 
+          x: Math.max(0, Math.min(1, ex / SCREEN_W)), 
+          y: Math.max(0, Math.min(1, ey / imgH)) 
+        });
+      }
+    }
+  };
 
   if (!analysisResult) {
+    if (isAnalyzing) {
+      return (
+        <View style={[styles.root, { backgroundColor: colors.background }]}>
+          <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: topPad + 8 }]}>
+            <View style={[styles.contentWrapper, { width: '100%', maxWidth: maxW, alignSelf: 'center' }]}>
+              <View style={styles.headerRow}>
+                <Skeleton width={180} height={28} />
+                <Skeleton width={60} height={24} borderRadius={8} />
+              </View>
+              <Skeleton width="100%" height={imgH} borderRadius={16} />
+              <View style={styles.scoreGrid}>
+                <Skeleton style={{ flex: 1 }} height={100} borderRadius={16} />
+                <Skeleton style={{ flex: 1 }} height={100} borderRadius={16} />
+              </View>
+              <Skeleton width="100%" height={80} borderRadius={16} />
+              <Skeleton width="100%" height={200} borderRadius={16} />
+            </View>
+          </ScrollView>
+        </View>
+      );
+    }
+    
     return (
       <View style={[styles.root, { backgroundColor: colors.background }]}>
         <View style={[styles.emptyContainer, { paddingTop: topPad + 60 }]}>
@@ -71,6 +113,7 @@ export default function MissionScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
+        <View style={[styles.contentWrapper, { width: '100%', maxWidth: maxW, alignSelf: 'center' }]}>
         {/* Header */}
         <View style={styles.headerRow}>
           <Text style={[styles.pageTitle, { color: colors.foreground }]}>Mission Results</Text>
@@ -90,13 +133,19 @@ export default function MissionScreen() {
               </View>
             )}
 
-            {/* SVG overlay for zones */}
-            <Svg
+            {/* SVG overlay for zones and interactable map */}
+            <TouchableOpacity 
+              activeOpacity={1} 
+              onPress={handleMapPress} 
               style={StyleSheet.absoluteFill}
-              width="100%"
-              height="100%"
-              viewBox={`0 0 ${SCREEN_W} ${imgH}`}
             >
+              <Svg
+                style={StyleSheet.absoluteFill}
+                width="100%"
+                height="100%"
+                viewBox={`0 0 ${SCREEN_W} ${imgH}`}
+                pointerEvents="none"
+              >
               {analysisResult.zones.map(zone => {
                 const cx = zone.x * SCREEN_W;
                 const cy = zone.y * imgH;
@@ -123,7 +172,93 @@ export default function MissionScreen() {
                   </React.Fragment>
                 );
               })}
+
+              {/* Draw hazard/crater regions */}
+              {analysisResult.hazardRegion && (
+                <Circle 
+                  cx={analysisResult.hazardRegion.x * SCREEN_W} 
+                  cy={analysisResult.hazardRegion.y * imgH} 
+                  r={analysisResult.hazardRegion.radius * Math.min(SCREEN_W, imgH)} 
+                  fill={`${colors.hazard}15`}
+                  stroke={colors.hazard}
+                  strokeWidth={1}
+                  strokeDasharray="3 3"
+                />
+              )}
+              {analysisResult.rockRegion && (
+                <Circle 
+                  cx={analysisResult.rockRegion.x * SCREEN_W} 
+                  cy={analysisResult.rockRegion.y * imgH} 
+                  r={analysisResult.rockRegion.radius * Math.min(SCREEN_W, imgH)} 
+                  fill={`${colors.tertiary}15`}
+                  stroke={colors.tertiary}
+                  strokeWidth={1}
+                  strokeDasharray="3 3"
+                />
+              )}
+
+              {/* Target pin has been moved outside SVG for Feather icon support */}
+
+              {/* Draw routes */}
+              {routes?.map(route => {
+                const isRec = route.id === recommendedRouteId;
+                const points = route.path.map(p => `${p.x * SCREEN_W},${p.y * imgH}`).join(' ');
+                let strokeColor = colors.primary;
+                if (route.difficulty === 'LOW') strokeColor = colors.safe;
+                if (route.difficulty === 'HIGH') strokeColor = colors.hazard;
+
+                return (
+                  <Polyline
+                    key={route.id}
+                    points={points}
+                    fill="none"
+                    stroke={strokeColor}
+                    strokeWidth={isRec ? 3 : 1.5}
+                    strokeDasharray={isRec ? '' : '6 4'}
+                    opacity={isRec ? 1 : 0.6}
+                  />
+                );
+              })}
+              {/* Draw start (lander) pin */}
+              {routes && routes[0]?.path[0] && (
+                <Circle 
+                  cx={routes[0].path[0].x * SCREEN_W} 
+                  cy={routes[0].path[0].y * imgH} 
+                  r={6} 
+                  fill={colors.safe} 
+                  stroke={colors.background}
+                  strokeWidth={2}
+                />
+              )}
             </Svg>
+          </TouchableOpacity>
+
+            {/* Feather Target Pin Overlay */}
+            {targetPin && (
+              <View
+                style={{
+                  position: 'absolute',
+                  left: targetPin.x * SCREEN_W - 14,
+                  top: targetPin.y * imgH - 28, // Offset tip to coordinate
+                  width: 28,
+                  height: 28,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+                pointerEvents="none"
+              >
+                <Feather 
+                  name="map-pin" 
+                  size={28} 
+                  color={colors.primary} 
+                  style={{ 
+                    textShadowColor: 'rgba(0,0,0,0.8)', 
+                    textShadowRadius: 6,
+                    textShadowOffset: { width: 0, height: 2 } 
+                  }} 
+                />
+              </View>
+            )}
 
             {/* HUD coordinates */}
             <View style={styles.hudOverlay}>
@@ -166,6 +301,45 @@ export default function MissionScreen() {
           </View>
         </GlassCard>
 
+        {targetPin && !routes && (
+          <GlassCard style={{ alignItems: 'center' }}>
+            <Text style={[styles.recLabel, { color: colors.foreground, marginBottom: 8 }]}>TARGET COORDINATES: {`(${(targetPin.x * 100).toFixed(1)}, ${(targetPin.y * 100).toFixed(1)})`}</Text>
+            <TouchableOpacity
+              style={[styles.emptyBtn, { backgroundColor: colors.primary, width: '100%' }]}
+              onPress={() => fetchRoutes(targetPin.x, targetPin.y)}
+              activeOpacity={0.88}
+            >
+              <Text style={[styles.emptyBtnText, { color: colors.primaryForeground, textAlign: 'center' }]}>
+                CONFIRM TARGET & GENERATE ROUTES
+              </Text>
+            </TouchableOpacity>
+          </GlassCard>
+        )}
+
+        {routes && (
+          <>
+            <SectionLabel title="Route Recommendations" style={{ marginTop: 8 }} />
+            {routes.map(route => {
+              const isRec = route.id === recommendedRouteId;
+              let color = colors.primary;
+              if (route.difficulty === 'LOW') color = colors.safe;
+              if (route.difficulty === 'HIGH') color = colors.hazard;
+
+              return (
+                <GlassCard key={route.id} style={isRec ? { borderColor: color, borderWidth: 1 } : undefined}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+                    <Text style={{ color, fontWeight: '700', fontSize: 14 }}>{route.name}</Text>
+                    {isRec && <Text style={{ color, fontSize: 10, fontWeight: '700' }}>RECOMMENDED</Text>}
+                  </View>
+                  <Text style={{ color: colors.mutedForeground, fontSize: 12, marginBottom: 8 }}>{route.description}</Text>
+                  <MetricRow label="Distance" value={`${route.distanceKm} km`} />
+                  <MetricRow label="Est. Time" value={route.estimatedTime} borderBottom={false} />
+                </GlassCard>
+              );
+            })}
+          </>
+        )}
+
         {/* Key scores */}
         <View style={styles.scoreGrid}>
           <GlassCard style={styles.scoreCard}>
@@ -191,7 +365,7 @@ export default function MissionScreen() {
         </View>
 
         {/* Recommended zone */}
-        <GlassCard style={[styles.recCard, { borderColor: `${colors.safe}40` }]}>
+        <GlassCard style={{ ...styles.recCard, borderColor: `${colors.safe}40` }}>
           <View style={styles.recRow}>
             <Feather name="target" size={16} color={colors.safe} />
             <Text style={[styles.recLabel, { color: colors.mutedForeground }]}>RECOMMENDED LANDING ZONE</Text>
@@ -220,13 +394,22 @@ export default function MissionScreen() {
             <Text style={[styles.actionBtnText, { color: colors.foreground }]}>Ask Nova AI</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.actionBtn, { backgroundColor: colors.primary }]}
-            onPress={() => router.push('/(tabs)/report')}
+            style={[
+              styles.actionBtn, 
+              { backgroundColor: routes ? colors.primary : colors.surfaceContainerHigh }
+            ]}
+            onPress={() => {
+              if (routes) router.push('/(tabs)/report');
+            }}
             activeOpacity={0.85}
+            disabled={!routes}
           >
-            <Feather name="file-text" size={16} color={colors.primaryForeground} />
-            <Text style={[styles.actionBtnText, { color: colors.primaryForeground }]}>View Report</Text>
+            <Feather name="file-text" size={16} color={routes ? colors.primaryForeground : colors.mutedForeground} />
+            <Text style={[styles.actionBtnText, { color: routes ? colors.primaryForeground : colors.mutedForeground }]}>
+              {routes ? 'Generate Report' : 'Select Target First'}
+            </Text>
           </TouchableOpacity>
+        </View>
         </View>
       </ScrollView>
     </View>
@@ -236,11 +419,12 @@ export default function MissionScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { paddingHorizontal: 16, gap: 12 },
+  contentWrapper: { gap: 12 },
   emptyContainer: { flex: 1, alignItems: 'center', paddingHorizontal: 32, gap: 14 },
   emptyIcon: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   emptyTitle: { fontSize: 20, fontWeight: '700' as const, fontFamily: 'Inter_700Bold' },
   emptyHint: { fontSize: 14, textAlign: 'center', lineHeight: 21 },
-  emptyBtn: { paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12, marginTop: 8 },
+  emptyBtn: { paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12, marginTop: 8, elevation: 4, shadowColor: '#000', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.25, shadowRadius: 5 },
   emptyBtnText: { fontSize: 13, fontWeight: '700' as const, letterSpacing: 1 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
   pageTitle: { fontSize: 22, fontWeight: '700' as const, fontFamily: 'Inter_700Bold' },
@@ -273,6 +457,6 @@ const styles = StyleSheet.create({
   recLabel: { fontSize: 10, fontWeight: '700' as const, letterSpacing: 0.8 },
   recValue: { fontSize: 14, fontWeight: '600' as const, lineHeight: 20 },
   actionRow: { flexDirection: 'row', gap: 12 },
-  actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, borderRadius: 12, borderWidth: 1 },
+  actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, borderRadius: 12, borderWidth: 1, elevation: 3, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 4 },
   actionBtnText: { fontSize: 14, fontWeight: '600' as const },
 });

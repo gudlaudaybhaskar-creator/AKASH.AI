@@ -16,7 +16,7 @@ function NativeTabLayout() {
         <Label>Home</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="upload">
-        <Icon sf={{ default: 'arrow.up.to.line', selected: 'arrow.up.to.line.fill' }} />
+        <Icon sf={{ default: 'arrow.up.to.line', selected: 'arrow.up.to.line' }} />
         <Label>Upload</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="mission">

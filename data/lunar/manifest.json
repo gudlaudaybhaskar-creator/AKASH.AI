@@ -1,0 +1,78 @@
+[
+  {
+    "id": "best-pt",
+    "filename": "best.pt",
+    "format": "pytorch-weights",
+    "size_bytes": 71169925,
+    "dataset_type": "model-weights",
+    "source": "AI Model Weights",
+    "description": "Pre-trained YOLO or similar model for lunar feature detection",
+    "processing_status": "ready"
+  },
+  {
+    "id": "bounding-boxes",
+    "filename": "bounding_boxes.csv",
+    "format": "csv",
+    "size_bytes": 425365,
+    "dataset_type": "feature-annotations",
+    "source": "Lunar Feature Dataset",
+    "coordinate_system": "image-frame",
+    "description": "Bounding boxes of lunar rocks or craters",
+    "processing_status": "pending_ingestion"
+  },
+  {
+    "id": "ce5-ellipse",
+    "filename": "CE5-ellipse-labels",
+    "format": "json-lines",
+    "size_bytes": 309541,
+    "dataset_type": "crater-annotations",
+    "source": "Chang'e 5 Dataset",
+    "coordinate_system": "image-frame",
+    "description": "Crater ellipse annotations for CE5",
+    "processing_status": "pending_ingestion"
+  },
+  {
+    "id": "chandrayaan-img",
+    "filename": "chandrayan img.png",
+    "format": "png",
+    "size_bytes": 10246643,
+    "dataset_type": "imagery",
+    "source": "Chandrayaan Dataset",
+    "coordinate_system": "image-frame",
+    "description": "High-resolution lunar surface imagery",
+    "processing_status": "ready"
+  },
+  {
+    "id": "change5-1",
+    "filename": "change5-1.json",
+    "format": "json",
+    "size_bytes": 2171166,
+    "dataset_type": "crater-annotations",
+    "source": "Chang'e 5 Dataset",
+    "coordinate_system": "image-frame",
+    "description": "JSON crater annotations 1",
+    "processing_status": "pending_ingestion"
+  },
+  {
+    "id": "change5-2",
+    "filename": "change5-2.json",
+    "format": "json",
+    "size_bytes": 436164,
+    "dataset_type": "crater-annotations",
+    "source": "Chang'e 5 Dataset",
+    "coordinate_system": "image-frame",
+    "description": "JSON crater annotations 2",
+    "processing_status": "pending_ingestion"
+  },
+  {
+    "id": "change5-3",
+    "filename": "change5-3.json",
+    "format": "json",
+    "size_bytes": 533575,
+    "dataset_type": "crater-annotations",
+    "source": "Chang'e 5 Dataset",
+    "coordinate_system": "image-frame",
+    "description": "JSON crater annotations 3",
+    "processing_status": "pending_ingestion"
+  }
+]

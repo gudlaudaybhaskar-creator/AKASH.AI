@@ -18,6 +18,8 @@ import { useColors } from '@/hooks/useColors';
 import { GlassCard, SectionLabel } from '@/components/GlassCard';
 import { useMission, MissionReport } from '@/context/MissionContext';
 
+import { Skeleton } from '@/components/Skeleton';
+
 function ReportSection({ title, icon, children }: {
   title: string;
   icon: string;
@@ -139,33 +141,36 @@ export default function ReportScreen() {
         </View>
 
         {!activeReport ? (
-          // Generate prompt
-          <GlassCard style={styles.generateCard}>
-            <View style={[styles.generateIcon, { backgroundColor: `${colors.primary}20` }]}>
-              <Feather name="file-plus" size={28} color={colors.primary} />
+          loading ? (
+            <View style={{ gap: 12 }}>
+              <Skeleton height={140} borderRadius={16} style={{ marginBottom: 12 }} />
+              <Skeleton height={100} borderRadius={16} />
+              <Skeleton height={250} borderRadius={16} />
+              <Skeleton height={120} borderRadius={16} />
             </View>
-            <Text style={[styles.generateTitle, { color: colors.foreground }]}>Generate Report</Text>
-            <Text style={[styles.generateHint, { color: colors.mutedForeground }]}>
-              Create a professional mission report from your analysis data including hazard assessment, landing recommendation, and AI explanation.
-            </Text>
-            <TouchableOpacity
-              style={[styles.generateBtn, { backgroundColor: colors.primary }]}
-              onPress={handleGenerate}
-              disabled={loading}
-              activeOpacity={0.88}
-            >
-              {loading ? (
-                <ActivityIndicator color={colors.primaryForeground} />
-              ) : (
-                <>
-                  <Feather name="cpu" size={16} color={colors.primaryForeground} />
-                  <Text style={[styles.generateBtnText, { color: colors.primaryForeground }]}>
-                    GENERATE REPORT
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
-          </GlassCard>
+          ) : (
+            // Generate prompt
+            <GlassCard style={styles.generateCard}>
+              <View style={[styles.generateIcon, { backgroundColor: `${colors.primary}20` }]}>
+                <Feather name="file-plus" size={28} color={colors.primary} />
+              </View>
+              <Text style={[styles.generateTitle, { color: colors.foreground }]}>Generate Report</Text>
+              <Text style={[styles.generateHint, { color: colors.mutedForeground }]}>
+                Create a professional mission report from your analysis data including hazard assessment, landing recommendation, and AI explanation.
+              </Text>
+              <TouchableOpacity
+                style={[styles.generateBtn, { backgroundColor: colors.primary }]}
+                onPress={handleGenerate}
+                disabled={loading}
+                activeOpacity={0.88}
+              >
+                <Feather name="cpu" size={16} color={colors.primaryForeground} />
+                <Text style={[styles.generateBtnText, { color: colors.primaryForeground }]}>
+                  GENERATE REPORT
+                </Text>
+              </TouchableOpacity>
+            </GlassCard>
+          )
         ) : (
           <>
             {/* Mission metadata */}
@@ -208,6 +213,8 @@ export default function ReportScreen() {
             <ReportSection title="Mission Summary" icon="info">
               <Text style={[styles.bodyText, { color: colors.foreground }]}>{activeReport.missionSummary}</Text>
             </ReportSection>
+
+
 
             <ReportSection title="Detected Hazards" icon="alert-triangle">
               {activeReport.detectedHazards.map((hazard, i) => (

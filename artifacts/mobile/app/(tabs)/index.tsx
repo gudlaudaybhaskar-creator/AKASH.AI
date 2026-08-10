@@ -13,6 +13,8 @@ import { Feather } from '@expo/vector-icons';
 import { useColors } from '@/hooks/useColors';
 import { GlassCard, StatusBadge, SectionLabel } from '@/components/GlassCard';
 import { useMission } from '@/context/MissionContext';
+import Moon3D from '@/components/Moon3D';
+
 
 export default function HomeScreen() {
   const colors = useColors();
@@ -81,8 +83,25 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </View>
 
+        {/* 3D Lunar Globe */}
+        <SectionLabel title="3D Lunar Globe" style={styles.sectionLabel} />
+        <View style={[styles.globeWrapper, { borderColor: `${colors.primary}25`, backgroundColor: colors.surfaceContainer }]}>
+          <View style={styles.globeHeader}>
+            <View style={styles.globeTitleRow}>
+              <Feather name="globe" size={13} color={colors.primary} />
+              <Text style={[styles.globeTitle, { color: colors.primary }]}>INTERACTIVE 3D TERRAIN</Text>
+            </View>
+            <View style={[styles.globeLiveDot, { backgroundColor: colors.safe }]} />
+          </View>
+          <Moon3D compact />
+          <Text style={[styles.globeHint, { color: colors.mutedForeground }]}>
+            Drag to orbit · Pinch to zoom · NASA GLB Dataset
+          </Text>
+        </View>
+
         {/* System Health */}
         <GlassCard style={styles.healthCard} padding={14}>
+
           <View style={styles.healthHeader}>
             <SectionLabel title="System Health" style={{ marginBottom: 0 }} />
             <Text style={[styles.healthAll, { color: colors.safe }]}>ALL NOMINAL</Text>
@@ -190,4 +209,17 @@ const styles = StyleSheet.create({
   footer: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, justifyContent: 'center' },
   footerDot: { width: 6, height: 6, borderRadius: 3 },
   footerText: { fontSize: 10, fontWeight: '500' as const, letterSpacing: 0.3 },
+  globeWrapper: {
+    borderRadius: 16, borderWidth: 1, overflow: 'hidden', marginBottom: 4,
+  },
+  globeHeader: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 12, paddingVertical: 8,
+  },
+  globeTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  globeTitle: { fontSize: 10, fontWeight: '700' as const, letterSpacing: 1.2 },
+  globeLiveDot: { width: 7, height: 7, borderRadius: 4 },
+  globeHint: {
+    fontSize: 10, textAlign: 'center', paddingVertical: 6, letterSpacing: 0.3,
+  },
 });

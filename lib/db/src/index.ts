@@ -4,13 +4,20 @@ import * as schema from "./schema";
 
 const { Pool } = pg;
 
-if (!process.env.DATABASE_URL) {
-  throw new Error(
-    "DATABASE_URL must be set. Did you forget to provision a database?",
-  );
-}
+export let pool: pg.Pool | null = null;
+export let db: any = null; // NodePgDatabase<typeof schema>
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-export const db = drizzle(pool, { schema });
+if (!process.env.DATABASE_URL) {
+  console.warn(
+    "DATABASE_URL is not set. Database integration is disabled and database-dependent functionality will be unavailable.",
+  );
+} else {
+  try {
+    pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    db = drizzle(pool, { schema });
+  } catch (error) {
+    console.error("Failed to initialize database connection. Database integration is disabled.", error);
+  }
+}
 
 export * from "./schema";

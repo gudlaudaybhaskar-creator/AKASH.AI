@@ -101,9 +101,9 @@ export function parseZoneData(raw: Record<string, unknown>): ZoneData {
     : [];
 
   const DEFAULTS = [
-    { x: 0.28, y: 0.30, r: 0.13, confidence: 88, type: "safe" as const },
-    { x: 0.68, y: 0.50, r: 0.10, confidence: 70, type: "moderate" as const },
-    { x: 0.50, y: 0.72, r: 0.08, confidence: 52, type: "hazard" as const },
+    { x: 0.28, y: 0.30, radius: 0.13, confidence: 88, type: "safe" as const },
+    { x: 0.68, y: 0.50, radius: 0.10, confidence: 70, type: "moderate" as const },
+    { x: 0.50, y: 0.72, radius: 0.08, confidence: 52, type: "hazard" as const },
   ];
 
   const zones: LandingZone[] = rawZones.slice(0, 3).map((z, i) => ({
@@ -115,7 +115,7 @@ export function parseZoneData(raw: Record<string, unknown>): ZoneData {
     confidence: clamp(z["confidence"], 0, 100, DEFAULTS[i].confidence),
     x: clamp(z["x"], 0.05, 0.95, DEFAULTS[i].x),
     y: clamp(z["y"], 0.05, 0.95, DEFAULTS[i].y),
-    radius: clamp(z["radius"], 0.06, 0.20, DEFAULTS[i].r),
+    radius: clamp(z["radius"], 0.06, 0.20, DEFAULTS[i].radius),
   }));
 
   // Pad with defaults if model returned fewer than 3

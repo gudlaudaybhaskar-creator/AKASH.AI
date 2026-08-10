@@ -24,6 +24,60 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /analyse:
+    post:
+      operationId: analyseImage
+      tags: [analysis]
+      summary: Analyse lunar image
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyseRequest"
+      responses:
+        "200":
+          description: Successful analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyseResponse"
+  /chat:
+    post:
+      operationId: chat
+      tags: [analysis]
+      summary: Chat with Nova AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+      responses:
+        "200":
+          description: AI Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+  /report:
+    post:
+      operationId: generateReport
+      tags: [analysis]
+      summary: Generate mission report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyseResponse"
+      responses:
+        "200":
+          description: Mission Report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +87,126 @@ components:
           type: string
       required:
         - status
-
+    AnalyseRequest:
+      type: object
+      properties:
+        imageBase64:
+          type: string
+        filename:
+          type: string
+    LandingZone:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+        confidence:
+          type: number
+        x:
+          type: number
+        y:
+          type: number
+        radius:
+          type: number
+      required:
+        - id
+        - name
+        - type
+        - confidence
+        - x
+        - y
+        - radius
+    AnalyseResponse:
+      type: object
+      properties:
+        safetyScore:
+          type: number
+        landingConfidence:
+          type: number
+        hazardLevel:
+          type: string
+        craterCount:
+          type: number
+        rockDensity:
+          type: number
+        averageSlope:
+          type: number
+        terrainRoughness:
+          type: number
+        dustLevel:
+          type: number
+        recommendedZone:
+          type: string
+        zones:
+          type: array
+          items:
+            $ref: "#/components/schemas/LandingZone"
+      required:
+        - safetyScore
+        - landingConfidence
+        - hazardLevel
+        - craterCount
+        - rockDensity
+        - averageSlope
+        - terrainRoughness
+        - dustLevel
+        - recommendedZone
+        - zones
+    ChatMessage:
+      type: object
+      properties:
+        role:
+          type: string
+        content:
+          type: string
+      required:
+        - role
+        - content
+    ChatRequest:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+        context:
+          type: string
+      required:
+        - messages
+    ChatResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+    ReportResponse:
+      type: object
+      properties:
+        missionId:
+          type: string
+        timestamp:
+          type: string
+        missionSummary:
+          type: string
+        detectedHazards:
+          type: array
+          items:
+            type: string
+        landingRecommendation:
+          type: string
+        estimatedRisk:
+          type: string
+        aiExplanation:
+          type: string
+      required:
+        - missionId
+        - timestamp
+        - missionSummary
+        - detectedHazards
+        - landingRecommendation
+        - estimatedRisk
+        - aiExplanation

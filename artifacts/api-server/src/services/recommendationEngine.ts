@@ -2,7 +2,7 @@
  * Stage 10 — Landing Recommendation Engine
  *
  * Synthesises all prior stages into final mission-ready scores, confidence,
- * and the recommended landing zone string. Uses GPT-4o-mini for the zone
+ * and the recommended landing zone string. Uses openrouter/free for the zone
  * description so it reads like a real mission briefing.
  */
 
